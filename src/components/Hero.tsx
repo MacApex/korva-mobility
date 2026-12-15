@@ -35,6 +35,10 @@ export function Hero() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video || videoFailed) return;
+    video.muted = true;
+    if (video.readyState >= 2) {
+      setVideoReady(true);
+    }
     if (isPlaying) {
       const promise = video.play();
       if (promise !== undefined) {
@@ -64,32 +68,35 @@ export function Hero() {
           width={1920}
           height={1080}
           fetchPriority="high"
-          data-playing={String(isPlaying)}
+          data-playing={String(isPlaying && !videoReady)}
           className="ambient-poster-motion h-full w-full object-cover object-center"
         />
 
         {!videoFailed && (
           <video
             ref={videoRef}
+            src="./media/hero-reel.mp4"
             autoPlay={isPlaying}
             loop
             muted
             playsInline
-            width={1920}
-            height={1080}
+            preload="auto"
+            width={1280}
+            height={720}
             poster="./media/hero-poster.jpg"
-            onCanPlay={() => setVideoReady(true)}
+            onLoadedData={() => setVideoReady(true)}
+            onCanPlay={() => {
+              setVideoReady(true);
+              if (isPlaying && videoRef.current) {
+                videoRef.current.muted = true;
+                videoRef.current.play().catch(() => {});
+              }
+            }}
             onError={() => setVideoFailed(true)}
             className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ${
               videoReady ? 'opacity-100' : 'opacity-0'
             }`}
-          >
-            <source
-              src="./media/hero-reel.mp4"
-              type="video/mp4"
-              onError={() => setVideoFailed(true)}
-            />
-          </video>
+          />
         )}
 
         {/* Directional dark obsidian scrim for bottom-left legibility */}

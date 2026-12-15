@@ -50,7 +50,8 @@ export function ScenariosAndTerrain() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || videoFailed) return;
+    if (!video || videoFailed || !shouldLoadVideo) return;
+    video.muted = true;
 
     if (isPlaying) {
       const playPromise = video.play();
@@ -95,24 +96,26 @@ export function ScenariosAndTerrain() {
               <video
                 ref={videoRef}
                 {...LAZY_VIDEO_ATTR}
+                src={shouldLoadVideo ? './media/ecosystem-reel.mp4' : undefined}
                 autoPlay={isPlaying}
                 loop
                 muted
                 playsInline
-                width={1920}
-                height={1080}
+                preload={shouldLoadVideo ? 'auto' : 'none'}
+                width={1280}
+                height={720}
                 poster="./media/scene-camping.jpg"
-                onError={() => setVideoFailed(true)}
+                onCanPlay={() => {
+                  if (isPlaying && videoRef.current) {
+                    videoRef.current.muted = true;
+                    videoRef.current.play().catch(() => {});
+                  }
+                }}
+                onError={() => {
+                  if (shouldLoadVideo) setVideoFailed(true);
+                }}
                 className="block h-full w-full object-cover"
-              >
-                {shouldLoadVideo && (
-                  <source
-                    src="./media/ecosystem-reel.mp4"
-                    type="video/mp4"
-                    onError={() => setVideoFailed(true)}
-                  />
-                )}
-              </video>
+              />
             ) : (
               <img
                 src="./media/scene-camping.jpg"
