@@ -1,0 +1,530 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  BellSimpleRinging,
+  CaretDown,
+  Check,
+  CheckCircle,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+} from '@phosphor-icons/react';
+import {
+  BOX_CONTENTS,
+  PRODUCT_MODELS,
+  formatPrice,
+  type ColorwayId,
+  type ModelId,
+  type ProductModel,
+} from '../data/catalog';
+import { useStore } from '../context/StoreContext';
+import { getCopy } from '../data/i18n';
+
+const SPEC_KEYS: (keyof ProductModel['fullSpecs'])[] = [
+  'range',
+  'maxLoad',
+  'climbing',
+  'motorPower',
+  'ridingSpeed',
+  'towingSpeed',
+  'cargoBase',
+  'unfoldedSize',
+  'foldedSize',
+  'netWeight',
+  'battery',
+  'chargingTime',
+  'waterproof',
+];
+
+export function LineupConfigurator() {
+  const { lang, currency, addItem } = useStore();
+  const copy = getCopy(lang);
+  const prefersReducedMotion = useReducedMotion();
+
+  const [activeModelId, setActiveModelId] = useState<ModelId>('gt3-4wd');
+  const [activeColorId, setActiveColorId] = useState<ColorwayId>('black');
+  const [noBattery, setNoBattery] = useState(false);
+  const [specsExpanded, setSpecsExpanded] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const [reservedMono, setReservedMono] = useState(false);
+  const addedTimerRef = useRef<number | null>(null);
+
+  const activeModel =
+    PRODUCT_MODELS.find((m) => m.id === activeModelId) ?? PRODUCT_MODELS[0];
+
+  const activeColorway =
+    activeModel.colorways.find((c) => c.id === activeColorId) ??
+    activeModel.colorways[0];
+
+  const hasNoBatteryOption =
+    activeModel.status === 'available' && Boolean(activeModel.noBatteryDiscountUsd);
+
+  const effectivePriceUsd =
+    hasNoBatteryOption && noBattery && activeModel.noBatteryDiscountUsd
+      ? activeModel.priceUsd - activeModel.noBatteryDiscountUsd
+      : activeModel.priceUsd;
+
+  const effectiveCompareAtUsd =
+    activeModel.compareAtUsd !== undefined
+      ? hasNoBatteryOption && noBattery && activeModel.noBatteryDiscountUsd
+        ? activeModel.compareAtUsd - activeModel.noBatteryDiscountUsd
+        : activeModel.compareAtUsd
+      : undefined;
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current !== null) {
+        window.clearTimeout(addedTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleSelectModel = (model: ProductModel) => {
+    setActiveModelId(model.id);
+    if (!model.colorways.some((c) => c.id === activeColorId)) {
+      setActiveColorId(model.colorways[0].id);
+    }
+    if (!model.noBatteryDiscountUsd) {
+      setNoBattery(false);
+    }
+    setJustAdded(false);
+  };
+
+  const handleAddToCart = () => {
+    const pkgLabel =
+      hasNoBatteryOption && noBattery
+        ? copy.configurator.noBatteryPkg
+        : copy.configurator.standardPkg;
+
+    const variant = `${activeColorway.name[lang]} / ${pkgLabel}`;
+    const key = `${activeModel.id}-${activeColorway.id}-${noBattery ? 'nobat' : 'std'}`;
+
+    addItem({
+      key,
+      name: activeModel.name,
+      variant,
+      priceUsd: effectivePriceUsd,
+      image: activeColorway.image,
+    });
+
+    setJustAdded(true);
+    if (addedTimerRef.current !== null) {
+      window.clearTimeout(addedTimerRef.current);
+    }
+    addedTimerRef.current = window.setTimeout(() => {
+      setJustAdded(false);
+    }, 1800);
+  };
+
+  return (
+    <section
+      id="models"
+      aria-labelledby="models-heading"
+      className="py-24 sm:py-32 px-5 sm:px-8 bg-[#0B0D10] border-t border-white/[0.06]"
+    >
+      <div className="max-w-7xl mx-auto">
+        <div className="max-w-2xl">
+          <h2
+            id="models-heading"
+            className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-[#F2F4F7]"
+          >
+            {copy.configurator.heading}
+          </h2>
+        </div>
+
+        {/* Model Selector Tabs */}
+        <div
+          role="tablist"
+          aria-label="KORVA Models"
+          className="mt-8 inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#12151B] border border-white/[0.08]"
+        >
+          {PRODUCT_MODELS.map((model) => {
+            const isSelected = model.id === activeModel.id;
+            return (
+              <button
+                key={model.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`panel-${model.id}`}
+                onClick={() => handleSelectModel(model)}
+                className={`relative px-4 sm:px-5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  isSelected ? 'text-white' : 'text-[#A6B0BE] hover:text-[#F2F4F7]'
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="activeModelTabPill"
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 420, damping: 34 }
+                    }
+                    className="absolute inset-0 rounded-lg bg-[#FF5500]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-2">
+                  <span>{model.name}</span>
+                  {model.status === 'coming-soon' && (
+                    <span
+                      className={`font-mono-tech text-[10px] px-1.5 py-0.5 rounded ${
+                        isSelected
+                          ? 'bg-black/25 text-white'
+                          : 'bg-[#1C2028] text-[#A6B0BE]'
+                      }`}
+                    >
+                      Q2 27
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 2-Column Flagship Configurator */}
+        <div
+          id={`panel-${activeModel.id}`}
+          role="tabpanel"
+          className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
+        >
+          {/* Left Studio Stage: Zero text overlays on the photography */}
+          <div className="lg:col-span-7">
+            <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#0F1115] border border-white/[0.08]">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={`${activeModel.id}-${activeColorway.id}`}
+                  src={activeColorway.image}
+                  alt={`${activeModel.name} in ${activeColorway.name[lang]}`}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full w-full object-cover object-center"
+                />
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Right Configurator Controls */}
+          <div className="lg:col-span-5 flex flex-col">
+            <p className="font-mono-tech text-xs font-medium text-[#FF5500]">
+              {activeModel.driveTag[lang]}
+            </p>
+
+            <div className="mt-1.5 flex items-baseline justify-between gap-4 flex-wrap">
+              <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F2F4F7]">
+                {activeModel.name}
+              </h3>
+
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-display text-3xl font-bold tabular-nums text-[#F2F4F7]">
+                  {formatPrice(effectivePriceUsd, currency)}
+                </span>
+                {effectiveCompareAtUsd !== undefined && (
+                  <span className="font-mono-tech text-sm tabular-nums text-[#7C8391] line-through">
+                    {formatPrice(effectiveCompareAtUsd, currency)}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#A6B0BE]">
+              {activeModel.summary[lang]}
+            </p>
+
+            {/* Colorway Swatches */}
+            <div className="mt-6 pt-5 border-t border-white/[0.08]">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-mono-tech text-[#A6B0BE]">
+                  {copy.configurator.colorLabel}
+                </span>
+                <span className="font-medium text-[#F2F4F7]">
+                  {activeColorway.name[lang]}
+                </span>
+              </div>
+
+              <div className="mt-3 flex items-center gap-3">
+                {activeModel.colorways.map((color) => {
+                  const isActive = color.id === activeColorway.id;
+                  return (
+                    <button
+                      key={color.id}
+                      type="button"
+                      onClick={() => setActiveColorId(color.id)}
+                      aria-label={color.name[lang]}
+                      aria-pressed={isActive}
+                      className={`w-9 h-9 rounded-full border border-white/[0.22] transition-transform cursor-pointer ${
+                        isActive
+                          ? 'ring-2 ring-[#FF5500] ring-offset-2 ring-offset-[#0B0D10] scale-105'
+                          : 'hover:scale-105 opacity-85 hover:opacity-100'
+                      }`}
+                      style={{ backgroundColor: color.hex }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Package Toggle (Available models only) */}
+            {hasNoBatteryOption && activeModel.noBatteryDiscountUsd && (
+              <div className="mt-6">
+                <p className="font-mono-tech text-xs text-[#A6B0BE]">
+                  {copy.configurator.packageLabel}
+                </p>
+                <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setNoBattery(false)}
+                    aria-pressed={!noBattery}
+                    className={`btn-tactile text-left px-3.5 py-3 rounded-lg border cursor-pointer ${
+                      !noBattery
+                        ? 'bg-[#1C2028] border-[#FF5500] text-[#F2F4F7]'
+                        : 'bg-[#12151B] border-white/[0.08] text-[#A6B0BE] hover:border-white/[0.2]'
+                    }`}
+                  >
+                    <span className="block text-xs font-semibold leading-snug">
+                      {copy.configurator.standardPkg}
+                    </span>
+                    <span className="mt-1 block font-mono-tech text-[11px] text-[#A6B0BE] tabular-nums">
+                      {formatPrice(activeModel.priceUsd, currency)}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setNoBattery(true)}
+                    aria-pressed={noBattery}
+                    className={`btn-tactile text-left px-3.5 py-3 rounded-lg border cursor-pointer ${
+                      noBattery
+                        ? 'bg-[#1C2028] border-[#FF5500] text-[#F2F4F7]'
+                        : 'bg-[#12151B] border-white/[0.08] text-[#A6B0BE] hover:border-white/[0.2]'
+                    }`}
+                  >
+                    <span className="block text-xs font-semibold leading-snug">
+                      {copy.configurator.noBatteryPkg}
+                    </span>
+                    <span className="mt-1 block font-mono-tech text-[11px] text-[#FF5500] tabular-nums">
+                      -{formatPrice(activeModel.noBatteryDiscountUsd, currency)}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 2x2 Key Spec Cards */}
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              {activeModel.heroSpecs.map((spec) => (
+                <div
+                  key={spec.label.en}
+                  className="rounded-lg bg-[#12151B] border border-white/[0.08] p-3.5"
+                >
+                  <p className="font-mono-tech text-[11px] text-[#7C8391]">
+                    {spec.label[lang]}
+                  </p>
+                  <p className="mt-1 font-mono-tech text-xl font-semibold tabular-nums text-[#F2F4F7]">
+                    {spec.value}
+                  </p>
+                  <p className="mt-1 text-xs text-[#A6B0BE] leading-snug">
+                    {spec.note[lang]}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Primary CTA */}
+            <div className="mt-6">
+              {activeModel.status === 'available' ? (
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="btn-tactile w-full h-13 px-6 rounded-xl bg-[#FF5500] hover:bg-[#FF6A1A] text-white font-semibold text-base inline-flex items-center justify-center gap-2.5 cursor-pointer"
+                >
+                  {justAdded ? (
+                    <>
+                      <Check size={19} weight="bold" aria-hidden="true" />
+                      <span>{copy.configurator.addedFeedback}</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag size={19} weight="bold" aria-hidden="true" />
+                      <span>
+                        {copy.configurator.addToCart} · {formatPrice(effectivePriceUsd, currency)}
+                      </span>
+                    </>
+                  )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setReservedMono(true)}
+                  aria-pressed={reservedMono}
+                  className={`btn-tactile w-full h-13 px-6 rounded-xl font-semibold text-base inline-flex items-center justify-center gap-2.5 cursor-pointer border ${
+                    reservedMono
+                      ? 'bg-[#1C2028] border-[#FF5500] text-[#F2F4F7]'
+                      : 'bg-[#FF5500] hover:bg-[#FF6A1A] border-transparent text-white'
+                  }`}
+                >
+                  {reservedMono ? (
+                    <>
+                      <CheckCircle size={19} weight="fill" className="text-[#FF5500]" aria-hidden="true" />
+                      <span>{copy.configurator.reservedFeedback}</span>
+                    </>
+                  ) : (
+                    <>
+                      <BellSimpleRinging size={19} weight="bold" aria-hidden="true" />
+                      <span>
+                        {copy.configurator.notifyBtn} ({copy.configurator.comingSoon})
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            {/* Shipping & Warranty Micro-Icons */}
+            <div className="mt-4 space-y-2 text-xs text-[#A6B0BE]">
+              <p className="flex items-center gap-2">
+                <Truck size={15} className="text-[#FF5500] shrink-0" aria-hidden="true" />
+                <span>{copy.configurator.freeShipping}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <ShieldCheck size={15} className="text-[#FF5500] shrink-0" aria-hidden="true" />
+                <span>{copy.configurator.warranty}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Collapsible 13-Spec Comparison Table + 8-Item Box Checklist */}
+        <div className="mt-12">
+          <button
+            type="button"
+            onClick={() => setSpecsExpanded((prev) => !prev)}
+            aria-expanded={specsExpanded}
+            aria-controls="full-specs-disclosure"
+            className="btn-tactile w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 rounded-xl bg-[#12151B] hover:bg-[#161920] border border-white/[0.08] text-left cursor-pointer"
+          >
+            <span className="font-display text-sm sm:text-base font-medium text-[#F2F4F7]">
+              {specsExpanded
+                ? copy.configurator.compareToggleClose
+                : copy.configurator.compareToggleOpen}
+            </span>
+            <CaretDown
+              size={18}
+              weight="bold"
+              className={`text-[#FF5500] shrink-0 transition-transform duration-200 ${
+                specsExpanded ? 'rotate-180' : 'rotate-0'
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {specsExpanded && (
+              <motion.div
+                id="full-specs-disclosure"
+                initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="mt-5 rounded-2xl bg-[#12151B] border border-white/[0.08] p-5 sm:p-8">
+                  <div className="overflow-x-auto -mx-2 px-2">
+                    <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-white/[0.12]">
+                          <th className="py-3.5 pr-4 font-mono-tech text-xs text-[#7C8391] w-[22%]">
+                            {lang === 'en' ? 'Specification' : '核心参数'}
+                          </th>
+                          {PRODUCT_MODELS.map((model) => {
+                            const isSelected = model.id === activeModel.id;
+                            return (
+                              <th
+                                key={model.id}
+                                className={`py-3.5 px-4 font-display text-sm font-semibold ${
+                                  isSelected
+                                    ? 'text-[#FF5500] bg-[#FF5500]/[0.05] rounded-t-lg'
+                                    : 'text-[#F2F4F7]'
+                                }`}
+                              >
+                                <div>{model.name}</div>
+                                <div className="mt-0.5 font-mono-tech text-xs font-normal text-[#A6B0BE] tabular-nums">
+                                  {formatPrice(model.priceUsd, currency)}
+                                </div>
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {SPEC_KEYS.map((specKey) => (
+                          <tr
+                            key={specKey}
+                            className="border-b border-white/[0.06] last:border-b-0"
+                          >
+                            <th
+                              scope="row"
+                              className="py-3 pr-4 font-medium text-[#A6B0BE] text-xs sm:text-sm"
+                            >
+                              {copy.configurator.specLabels[specKey]}
+                            </th>
+                            {PRODUCT_MODELS.map((model) => {
+                              const isSelected = model.id === activeModel.id;
+                              return (
+                                <td
+                                  key={`${model.id}-${specKey}`}
+                                  className={`py-3 px-4 font-mono-tech text-xs sm:text-[13px] tabular-nums ${
+                                    isSelected
+                                      ? 'text-[#F2F4F7] bg-[#FF5500]/[0.05]'
+                                      : 'text-[#A6B0BE]'
+                                  }`}
+                                >
+                                  {model.fullSpecs[specKey]}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* 8-Item In-The-Box Checklist Grid */}
+                  <div className="mt-8 pt-7 border-t border-white/[0.08]">
+                    <h4 className="font-display text-base font-semibold text-[#F2F4F7]">
+                      {copy.configurator.boxTitle}
+                    </h4>
+                    <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {BOX_CONTENTS.map((item, idx) => (
+                        <li
+                          key={item.en}
+                          className="flex items-start gap-2.5 rounded-lg bg-[#161920] border border-white/[0.06] px-3.5 py-3 text-xs sm:text-sm text-[#A6B0BE]"
+                        >
+                          <Check
+                            size={15}
+                            weight="bold"
+                            className="text-[#FF5500] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            <span className="font-mono-tech text-[11px] text-[#7C8391] mr-1.5">
+                              0{idx + 1}
+                            </span>
+                            {item[lang]}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
+}
