@@ -93,6 +93,151 @@ export interface ScenarioCard {
   span: 'wide' | 'tall';
 }
 
+export type BatteryTierId = 'std-1x' | 'dual-2x' | 'no-battery';
+export type SuspensionTierId = 'std-all-terrain' | 'pro-mud-coil';
+export type CockpitTierId = 'std-oled' | 'riding-seat' | 'pro-touring';
+export type CustomAddonId = 'side-pocket' | 'trailer-hitch' | 'rod-rack' | 'weather-cover';
+export type BuildPresetId = 'standard' | 'overland' | 'angler';
+
+export interface ConfigOption<T extends string> {
+  id: T;
+  name: BiText;
+  guide: BiText;
+  deltaUsd: number;
+  rangeMultiplier?: number;
+  badge?: BiText;
+}
+
+export const BATTERY_OPTIONS: ConfigOption<BatteryTierId>[] = [
+  {
+    id: 'std-1x',
+    name: { en: '36V 12Ah LiFePO4 (1× Pack)', zh: '标准 36V 12Ah 磷酸铁锂电池（单电）' },
+    guide: { en: 'Balanced weight for day camps, beaches & weekend gear runs.', zh: '轻巧均衡，满足单日露营、海滩与周末装备运载。' },
+    deltaUsd: 0,
+    rangeMultiplier: 1,
+  },
+  {
+    id: 'dual-2x',
+    name: { en: 'Dual-Pack Expedition Kit (2× 36V 12Ah)', zh: '双电远征套装（2× 36V 12Ah 快换电池）' },
+    guide: { en: 'Doubles trail range with 10-second tool-free hot swap.', zh: '续航直接翻倍，10 秒无工具快换，适合多日重装穿越。' },
+    deltaUsd: 260,
+    rangeMultiplier: 2,
+    badge: { en: '2× Range', zh: '双倍续航' },
+  },
+  {
+    id: 'no-battery',
+    name: { en: 'Chassis Only (No Battery · Airline Ready)', zh: '无电池整车版（适配航空托运 / 复用备电）' },
+    guide: { en: 'Best if flying internationally or pairing an existing KORVA pack.', zh: '适合跨国航空托运，或已有 KORVA 电池包的老车主增购。' },
+    deltaUsd: -260,
+    rangeMultiplier: 0,
+  },
+];
+
+export const SUSPENSION_OPTIONS: ConfigOption<SuspensionTierId>[] = [
+  {
+    id: 'std-all-terrain',
+    name: { en: '16-Spring All-Terrain Suspension + 6.5" Tires', zh: '标配 16 弹簧全地形避震 + 6.5 寸宽胎' },
+    guide: { en: 'Smooth rolling on gravel trails, lawns, piers & paved paths.', zh: '兼顾林道碎石、草地、码头与铺装路面，静谧省电。' },
+    deltaUsd: 0,
+  },
+  {
+    id: 'pro-mud-coil',
+    name: { en: 'Heavy-Duty Pro Coils + Deep-Lug Mud Tires', zh: '加强型重装避震弹簧 + 深齿泥地胎组' },
+    guide: { en: 'Extra damping & bite for 26.5° rocky grades, wet mud & soft sand.', zh: '强化满载阻尼与抓地咬合力，专攻 26.5° 碎石陡坡、泥泞与软沙。' },
+    deltaUsd: 169,
+    badge: { en: 'Off-Road Pro', zh: '重度越野' },
+  },
+];
+
+export const COCKPIT_OPTIONS: ConfigOption<CockpitTierId>[] = [
+  {
+    id: 'std-oled',
+    name: { en: '2.4" OLED Cockpit + Electric Tow Assist', zh: '标准 2.4 寸 OLED 仪表 + 电动助力拖行' },
+    guide: { en: 'Core thumb throttle, cruise assist & cargo hauling ready.', zh: '标配拇指油门、定速巡航助力与高效载货模式。' },
+    deltaUsd: 0,
+  },
+  {
+    id: 'riding-seat',
+    name: { en: 'Reinforced Riding Seat Board + Side Footpegs', zh: '加强折叠骑行坐板 + 两侧防滑脚踏' },
+    guide: { en: 'Transforms the cargo rim into a rigid seat for 10 mph riding.', zh: '即装即骑，轻松切换至最高 16 km/h 坐姿电动骑行。' },
+    deltaUsd: 119,
+    badge: { en: 'Most Popular', zh: '热门必选' },
+  },
+  {
+    id: 'pro-touring',
+    name: { en: 'Pro Touring Kit (Seat Board + LED Headlight + 5A Rapid Charger)', zh: '旗舰远行套件（坐板 + 高亮 LED 探灯 + 5A 快充）' },
+    guide: { en: 'Cuts charge time to 2 hrs and lights up dusk pine trails.', zh: '充电提速至 2 小时，标配暮色林道照明与完整骑行配置。' },
+    deltaUsd: 219,
+  },
+];
+
+export const CUSTOM_ADDON_OPTIONS: ConfigOption<CustomAddonId>[] = [
+  {
+    id: 'side-pocket',
+    name: { en: 'Modular Tactical Side Pocket', zh: '快拆模块化战术侧袋' },
+    guide: { en: 'Quick-clip 1680D outer organizer for tools & bottles.', zh: '外挂 1680D 弹道尼龙储物袋，随取工具与水壶。' },
+    deltaUsd: 79,
+  },
+  {
+    id: 'trailer-hitch',
+    name: { en: 'Tag-Along Twin-Wagon Hitch', zh: 'Tag-Along 双车串联拖车挂钩' },
+    guide: { en: 'Tow a second loaded wagon behind your KORVA chassis.', zh: '可后挂第二台满载营地车，实现双倍运力编队。' },
+    deltaUsd: 189,
+  },
+  {
+    id: 'rod-rack',
+    name: { en: 'Dual Anodized Fishing Rod Rack', zh: '双位阳极氧化海钓竿架' },
+    guide: { en: 'Secures 9 ft surf rods vertically clear of trails.', zh: '稳固竖插两支海钓竿，长途海岸穿行不剐蹭。' },
+    deltaUsd: 69,
+  },
+  {
+    id: 'weather-cover',
+    name: { en: 'IPX5 All-Weather Cargo Shield', zh: 'IPX5 全天候防雨防尘顶罩' },
+    guide: { en: 'Seals coolers & camp bags from rain and road spray.', zh: '隔绝山间骤雨与海岸水雾，保护车厢装备干燥。' },
+    deltaUsd: 49,
+  },
+];
+
+export interface BuildPreset {
+  id: BuildPresetId;
+  label: BiText;
+  summary: BiText;
+  battery: BatteryTierId;
+  suspension: SuspensionTierId;
+  cockpit: CockpitTierId;
+  addons: CustomAddonId[];
+}
+
+export const BUILD_PRESETS: BuildPreset[] = [
+  {
+    id: 'standard',
+    label: { en: 'Factory Standard', zh: '标准原厂' },
+    summary: { en: 'Core ready-to-roll setup', zh: '开箱即用核心配置' },
+    battery: 'std-1x',
+    suspension: 'std-all-terrain',
+    cockpit: 'std-oled',
+    addons: [],
+  },
+  {
+    id: 'overland',
+    label: { en: 'Camp & Overland', zh: '重装露营推荐' },
+    summary: { en: '2× Battery · Pro Coils · Riding Seat', zh: '双电续航 · 越野避震 · 骑行坐板' },
+    battery: 'dual-2x',
+    suspension: 'pro-mud-coil',
+    cockpit: 'pro-touring',
+    addons: ['side-pocket', 'weather-cover'],
+  },
+  {
+    id: 'angler',
+    label: { en: 'Coastal Angler', zh: '海岸矶钓推荐' },
+    summary: { en: 'Riding Seat · Dual Rod Rack · IPX5 Cover', zh: '骑行坐板 · 双海钓竿架 · 防水顶罩' },
+    battery: 'std-1x',
+    suspension: 'std-all-terrain',
+    cockpit: 'riding-seat',
+    addons: ['rod-rack', 'weather-cover'],
+  },
+];
+
 export interface CurrencyOption {
   code: Currency;
   countryCode: string;

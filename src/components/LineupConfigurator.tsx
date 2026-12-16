@@ -1,23 +1,37 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  ArrowCounterClockwise,
   BellSimpleRinging,
   CaretDown,
   CaretLeft,
   CaretRight,
   Check,
   CheckCircle,
+  Compass,
   MagnifyingGlassPlus,
   ShieldCheck,
   ShoppingBag,
+  SlidersHorizontal,
   Truck,
 } from '@phosphor-icons/react';
 import {
+  BATTERY_OPTIONS,
   BOX_CONTENTS,
+  BUILD_PRESETS,
+  COCKPIT_OPTIONS,
+  CUSTOM_ADDON_OPTIONS,
   PRODUCT_MODELS,
+  SUSPENSION_OPTIONS,
   formatPrice,
+  type BatteryTierId,
+  type BuildPreset,
+  type BuildPresetId,
+  type CockpitTierId,
   type ColorwayId,
+  type CustomAddonId,
   type ProductModel,
+  type SuspensionTierId,
 } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
 import { getCopy } from '../data/i18n';
@@ -42,6 +56,13 @@ const SPEC_KEYS: (keyof ProductModel['fullSpecs'])[] = [
   'waterproof',
 ];
 
+const BASE_RANGE_MI: Record<ProductModel['id'], number> = {
+  'gt3-4wd': 12.4,
+  'gt3-2wd': 18.6,
+  'gt-air': 18.6,
+  'folio-7': 12.4,
+};
+
 export function LineupConfigurator() {
   const {
     lang,
@@ -56,10 +77,18 @@ export function LineupConfigurator() {
   const [activeColorId, setActiveColorId] = useState<ColorwayId>('black');
   const [activeAngleIdx, setActiveAngleIdx] = useState(0);
   const [isZooming, setIsZooming] = useState(false);
-  const [noBattery, setNoBattery] = useState(false);
+
+  // Apple-style Guided Build-to-Order (BTO) States
+  const [activePresetId, setActivePresetId] = useState<BuildPresetId | 'custom'>('standard');
+  const [batteryTier, setBatteryTier] = useState<BatteryTierId>('std-1x');
+  const [suspensionTier, setSuspensionTier] = useState<SuspensionTierId>('std-all-terrain');
+  const [cockpitTier, setCockpitTier] = useState<CockpitTierId>('std-oled');
+  const [selectedAddons, setSelectedAddons] = useState<CustomAddonId[]>([]);
+
   const [specsExpanded, setSpecsExpanded] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const [reservedMono, setReservedMono] = useState(false);
+
   const addedTimerRef = useRef<number | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const lensRef = useRef<HTMLDivElement | null>(null);
@@ -71,6 +100,8 @@ export function LineupConfigurator() {
   const activeColorway =
     activeModel.colorways.find((c) => c.id === activeColorId) ??
     activeModel.colorways[0];
+
+  const isCustomizable = activeModel.status === 'available';
 
   const galleryViews = useMemo(
     () => [
@@ -84,26 +115,60 @@ export function LineupConfigurator() {
       },
       ...activeModel.galleryAngles,
     ],
-    [activeColorway, activeModel.galleryAngles, copy.configurator.frontAngleLabel]
+    [activeColorway, activeModel.galleryAngles, copy.configurator.frontAngleLabel],
   );
 
   const safeAngleIdx = activeAngleIdx < galleryViews.length ? activeAngleIdx : 0;
   const activeView = galleryViews[safeAngleIdx] ?? galleryViews[0];
 
-  const hasNoBatteryOption =
-    activeModel.status === 'available' && Boolean(activeModel.noBatteryDiscountUsd);
+  const activeBattery =
+    BATTERY_OPTIONS.find((b) => b.id === batteryTier) ?? BATTERY_OPTIONS[0];
+  const activeSuspension =
+    SUSPENSION_OPTIONS.find((s) => s.id === suspensionTier) ?? SUSPENSION_OPTIONS[0];
+  const activeCockpit =
+    COCKPIT_OPTIONS.find((c) => c.id === cockpitTier) ?? COCKPIT_OPTIONS[0];
+  const activeAddons = CUSTOM_ADDON_OPTIONS.filter((a) => selectedAddons.includes(a.id));
 
-  const effectivePriceUsd =
-    hasNoBatteryOption && noBattery && activeModel.noBatteryDiscountUsd
-      ? activeModel.priceUsd - activeModel.noBatteryDiscountUsd
-      : activeModel.priceUsd;
+  // Scale battery no-battery discount accurately for KORVA Air (-$210 vs -$260)
+  const batteryDeltaUsd = useMemo(() => {
+    if (!isCustomizable) return 0;
+    if (batteryTier === 'no-battery' && activeModel.noBatteryDiscountUsd) {
+      return -activeModel.noBatteryDiscountUsd;
+    }
+    return activeBattery.deltaUsd;
+  }, [activeBattery.deltaUsd, activeModel.noBatteryDiscountUsd, batteryTier, isCustomizable]);
 
+  const addonsDeltaUsd = useMemo(
+    () => (isCustomizable ? activeAddons.reduce((sum, item) => sum + item.deltaUsd, 0) : 0),
+    [activeAddons, isCustomizable],
+  );
+
+  const upgradesDeltaUsd = isCustomizable
+    ? batteryDeltaUsd + activeSuspension.deltaUsd + activeCockpit.deltaUsd + addonsDeltaUsd
+    : 0;
+
+  const effectivePriceUsd = activeModel.priceUsd + upgradesDeltaUsd;
   const effectiveCompareAtUsd =
     activeModel.compareAtUsd !== undefined
-      ? hasNoBatteryOption && noBattery && activeModel.noBatteryDiscountUsd
-        ? activeModel.compareAtUsd - activeModel.noBatteryDiscountUsd
-        : activeModel.compareAtUsd
+      ? activeModel.compareAtUsd + upgradesDeltaUsd
       : undefined;
+
+  const estimatedRangeText = useMemo(() => {
+    const baseMi = BASE_RANGE_MI[activeModel.id];
+    const mult = isCustomizable ? (activeBattery.rangeMultiplier ?? 1) : 1;
+    if (mult === 0) {
+      return lang === 'en' ? 'Bring Your Own Pack' : '需自备电池包';
+    }
+    const mi = (baseMi * mult).toFixed(1);
+    const km = Math.round(baseMi * mult * 1.609);
+    return lang === 'en' ? `${mi} mi (${km} km)` : `${km} 公里 (${mi} mi)`;
+  }, [activeBattery.rangeMultiplier, activeModel.id, isCustomizable, lang]);
+
+  const isModifiedFromStandard =
+    batteryTier !== 'std-1x' ||
+    suspensionTier !== 'std-all-terrain' ||
+    cockpitTier !== 'std-oled' ||
+    selectedAddons.length > 0;
 
   useEffect(() => {
     return () => {
@@ -113,6 +178,14 @@ export function LineupConfigurator() {
     };
   }, []);
 
+  const formatDelta = (deltaUsd: number) => {
+    if (deltaUsd === 0) {
+      return lang === 'en' ? 'Included' : '标配包含';
+    }
+    const absFormatted = formatPrice(Math.abs(deltaUsd), currency);
+    return deltaUsd > 0 ? `+${absFormatted}` : `-${absFormatted}`;
+  };
+
   const handleSelectModel = (model: ProductModel) => {
     setActiveModelId(model.id);
     setActiveAngleIdx(0);
@@ -120,8 +193,12 @@ export function LineupConfigurator() {
     if (!model.colorways.some((c) => c.id === activeColorId)) {
       setActiveColorId(model.colorways[0].id);
     }
-    if (!model.noBatteryDiscountUsd) {
-      setNoBattery(false);
+    if (model.status !== 'available') {
+      setActivePresetId('standard');
+      setBatteryTier('std-1x');
+      setSuspensionTier('std-all-terrain');
+      setCockpitTier('std-oled');
+      setSelectedAddons([]);
     }
     setJustAdded(false);
   };
@@ -130,6 +207,21 @@ export function LineupConfigurator() {
     setActiveColorId(colorId);
     setActiveAngleIdx(0);
     setIsZooming(false);
+  };
+
+  const handleApplyPreset = (preset: BuildPreset) => {
+    setActivePresetId(preset.id);
+    setBatteryTier(preset.battery);
+    setSuspensionTier(preset.suspension);
+    setCockpitTier(preset.cockpit);
+    setSelectedAddons(preset.addons);
+  };
+
+  const handleToggleAddon = (addonId: CustomAddonId) => {
+    setActivePresetId('custom');
+    setSelectedAddons((prev) =>
+      prev.includes(addonId) ? prev.filter((id) => id !== addonId) : [...prev, addonId],
+    );
   };
 
   const handleStepAngle = (delta: number) => {
@@ -167,13 +259,21 @@ export function LineupConfigurator() {
   };
 
   const handleAddToCart = () => {
-    const pkgLabel =
-      hasNoBatteryOption && noBattery
-        ? copy.configurator.noBatteryPkg
-        : copy.configurator.standardPkg;
+    const parts = [
+      activeColorway.name[lang],
+      activeBattery.name[lang],
+      suspensionTier === 'pro-mud-coil' ? activeSuspension.name[lang] : null,
+      cockpitTier !== 'std-oled' ? activeCockpit.name[lang] : null,
+      activeAddons.length > 0
+        ? lang === 'en'
+          ? `+${activeAddons.length} Modular Add-on${activeAddons.length > 1 ? 's' : ''}`
+          : `+${activeAddons.length} 项拓展模块`
+        : null,
+    ].filter(Boolean);
 
-    const variant = `${activeColorway.name[lang]} / ${pkgLabel}`;
-    const key = `${activeModel.id}-${activeColorway.id}-${noBattery ? 'nobat' : 'std'}`;
+    const variant = parts.join(' · ');
+    const addonKey = [...selectedAddons].sort().join(',');
+    const key = `${activeModel.id}-${activeColorway.id}-${batteryTier}-${suspensionTier}-${cockpitTier}-${addonKey}`;
 
     addItem({
       key,
@@ -263,14 +363,14 @@ export function LineupConfigurator() {
           </div>
         </div>
 
-        {/* 2-Column Flagship Configurator */}
+        {/* 2-Column Apple-Style Guided Configurator (Sticky Left Gallery + Step-by-Step Right BTO) */}
         <div
           id={`panel-${activeModel.id}`}
           role="tabpanel"
           className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start"
         >
-          {/* Left Multi-Angle Studio Stage + External Floating 2.8x Magnifier Popover */}
-          <div className="lg:col-span-7 relative">
+          {/* Sticky Left Column: Multi-Angle Stage + 2.8x External Loupe + Live Custom Build Summary */}
+          <div className="lg:col-span-6 lg:sticky lg:top-[84px] relative">
             <div className="relative">
               <div
                 ref={stageRef}
@@ -308,7 +408,6 @@ export function LineupConfigurator() {
                     isZooming && !prefersReducedMotion ? 'opacity-100' : 'opacity-0'
                   }`}
                 >
-                  {/* Precision corner ticks & center crosshair */}
                   <span className="absolute -top-px -left-px h-2.5 w-2.5 border-t-2 border-l-2 border-[#FF5500] rounded-tl-sm" />
                   <span className="absolute -top-px -right-px h-2.5 w-2.5 border-t-2 border-r-2 border-[#FF5500] rounded-tr-sm" />
                   <span className="absolute -bottom-px -left-px h-2.5 w-2.5 border-b-2 border-l-2 border-[#FF5500] rounded-bl-sm" />
@@ -316,7 +415,7 @@ export function LineupConfigurator() {
                   <span className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FF5500]/90" />
                 </div>
 
-                {/* Subtle Left/Right Angle Controls (pause zoom when hovered) */}
+                {/* Left/Right Angle Controls */}
                 {galleryViews.length > 1 && (
                   <>
                     <button
@@ -350,7 +449,7 @@ export function LineupConfigurator() {
               {/* External Floating Magnifier Popover Window (outside the product image box) */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none hidden sm:block absolute z-40 left-1/2 -translate-x-1/2 top-[calc(100%+14px)] w-[360px] lg:left-[calc(100%+20px)] lg:translate-x-0 lg:top-0 lg:w-[360px] xl:left-[calc(100%+28px)] xl:w-[460px] rounded-2xl overflow-hidden border border-[#FF5500]/55 bg-[#0D1015] shadow-[0_24px_60px_rgba(0,0,0,0.42)] transition-all duration-150 ${
+                className={`pointer-events-none hidden sm:block absolute z-40 left-1/2 -translate-x-1/2 top-[calc(100%+14px)] w-[360px] lg:left-[calc(100%+24px)] lg:translate-x-0 lg:top-0 lg:w-[420px] xl:w-[490px] rounded-2xl overflow-hidden border border-[#FF5500]/55 bg-[#0D1015] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-all duration-150 ${
                   isZooming && !prefersReducedMotion
                     ? 'opacity-100 scale-100'
                     : 'opacity-0 scale-[0.97]'
@@ -383,7 +482,7 @@ export function LineupConfigurator() {
             </div>
 
             {/* Angle Caption & Hover Zoom Cue Bar */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
               <div className="flex items-center gap-2 font-mono-tech text-[var(--ink-secondary)]">
                 <span className="font-semibold text-[var(--ink-primary)] tabular-nums">
                   {String(safeAngleIdx + 1).padStart(2, '0')} / {String(galleryViews.length).padStart(2, '0')}
@@ -407,7 +506,7 @@ export function LineupConfigurator() {
             <div
               role="group"
               aria-label={lang === 'en' ? 'Product angle views' : '产品多角度视角'}
-              className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2.5"
+              className="mt-2.5 grid grid-cols-3 sm:grid-cols-6 gap-2"
             >
               {galleryViews.map((view, idx) => {
                 const isSelected = idx === safeAngleIdx;
@@ -436,7 +535,7 @@ export function LineupConfigurator() {
                       />
                     </div>
                     <span
-                      className={`truncate px-2 py-1.5 text-[11px] font-medium ${
+                      className={`truncate px-1.5 py-1 text-[10.5px] font-medium ${
                         isSelected ? 'text-[#FF5500]' : 'text-[var(--ink-secondary)]'
                       }`}
                     >
@@ -446,47 +545,183 @@ export function LineupConfigurator() {
                 );
               })}
             </div>
+
+            {/* Live Configured Build Telemetry Summary (pinned cleanly under thumbnails) */}
+            <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 surface-card">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)]">
+                  <SlidersHorizontal size={14} weight="bold" className="text-[#FF5500]" aria-hidden="true" />
+                  <span>
+                    {lang === 'en' ? `Your ${activeModel.name} Build` : `你的 ${activeModel.name} 定制清单`}
+                  </span>
+                </span>
+                {isCustomizable && isModifiedFromStandard && (
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPreset(BUILD_PRESETS[0])}
+                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[var(--ink-muted)] hover:text-[#FF5500]"
+                  >
+                    <ArrowCounterClockwise size={12} weight="bold" aria-hidden="true" />
+                    <span>{lang === 'en' ? 'Reset' : '恢复标配'}</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div>
+                  <p className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                    {lang === 'en' ? 'Peak Output' : '峰值功率'}
+                  </p>
+                  <p className="mt-0.5 font-mono-tech text-xs font-bold text-[var(--ink-primary)] tabular-nums">
+                    {activeModel.fullSpecs.motorPower}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                    {lang === 'en' ? 'Est. Range' : '预计续航'}
+                  </p>
+                  <p className="mt-0.5 font-mono-tech text-xs font-bold text-[#FF5500] tabular-nums">
+                    {estimatedRangeText}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                    {lang === 'en' ? 'Max Load' : '最大载重'}
+                  </p>
+                  <p className="mt-0.5 font-mono-tech text-xs font-bold text-[var(--ink-primary)] tabular-nums">
+                    {activeModel.heroSpecs[1]?.value ?? '661 lbs'}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                    {lang === 'en' ? 'Configured Total' : '定制总价'}
+                  </p>
+                  <p className="mt-0.5 font-mono-tech text-xs font-bold text-[var(--ink-primary)] tabular-nums">
+                    {formatPrice(effectivePriceUsd, currency)}
+                  </p>
+                </div>
+              </div>
+
+              {isCustomizable && (
+                <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--border-hairline)] pt-2.5">
+                  <span className="rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                    {activeColorway.name[lang]}
+                  </span>
+                  <span className="rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                    {activeBattery.name[lang]}
+                  </span>
+                  {suspensionTier === 'pro-mud-coil' && (
+                    <span className="rounded-md bg-[#FF5500]/12 px-2 py-0.5 text-[11px] font-semibold text-[#FF5500]">
+                      {lang === 'en' ? 'Pro Coils + Mud Tires' : '重装越野避震胎组'}
+                    </span>
+                  )}
+                  {cockpitTier !== 'std-oled' && (
+                    <span className="rounded-md bg-[#FF5500]/12 px-2 py-0.5 text-[11px] font-semibold text-[#FF5500]">
+                      {cockpitTier === 'pro-touring'
+                        ? lang === 'en'
+                          ? 'Pro Touring Kit'
+                          : '旗舰远行套件'
+                        : lang === 'en'
+                          ? 'Riding Seat Board'
+                          : '骑行坐板'}
+                    </span>
+                  )}
+                  {activeAddons.map((addon) => (
+                    <span
+                      key={addon.id}
+                      className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[11px] text-[var(--ink-primary)]"
+                    >
+                      + {addon.name[lang]}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Right Configurator Controls */}
-          <div className="lg:col-span-5 flex flex-col">
-            <p className="font-mono-tech text-xs font-semibold text-[#FF5500]">
-              {activeModel.driveTag[lang]}
-            </p>
+          {/* Right Column: Apple-Style Guided Step-by-Step Hardware Configurator */}
+          <div className="lg:col-span-6 flex flex-col">
+            <div className="flex items-baseline justify-between gap-3 flex-wrap">
+              <div>
+                <p className="font-mono-tech text-xs font-semibold text-[#FF5500]">
+                  {activeModel.driveTag[lang]}
+                </p>
+                <h2 className="mt-0.5 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink-primary)]">
+                  {activeModel.name}
+                </h2>
+              </div>
 
-            <div className="mt-1.5 flex items-baseline justify-between gap-4 flex-wrap">
-              <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink-primary)]">
-                {activeModel.name}
-              </h3>
-
-              <div className="flex items-baseline gap-2.5">
-                <span className="font-display text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
+              <div className="flex items-baseline gap-2">
+                <span className="font-display text-2xl sm:text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
                   {formatPrice(effectivePriceUsd, currency)}
                 </span>
                 {effectiveCompareAtUsd !== undefined && (
-                  <span className="font-mono-tech text-sm tabular-nums text-[var(--ink-muted)] line-through">
+                  <span className="font-mono-tech text-xs sm:text-sm tabular-nums text-[var(--ink-muted)] line-through">
                     {formatPrice(effectiveCompareAtUsd, currency)}
                   </span>
                 )}
               </div>
             </div>
 
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
               {activeModel.summary[lang]}
             </p>
 
-            {/* Colorway Swatches */}
-            <div className="mt-6 pt-5 border-t border-[var(--border-hairline)]">
+            {/* Guided Quick-Build Scenario Presets (Apple-style Guidance) */}
+            {isCustomizable && (
+              <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)]">
+                    <Compass size={14} weight="bold" className="text-[#FF5500]" aria-hidden="true" />
+                    <span>
+                      {lang === 'en' ? 'Guided Build Presets' : '场景引导推荐方案（一键套用）'}
+                    </span>
+                  </span>
+                  <span className="font-mono-tech text-[10.5px] text-[var(--ink-muted)]">
+                    {lang === 'en' ? 'Customize freely below' : '下方仍可逐项微调'}
+                  </span>
+                </div>
+                <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {BUILD_PRESETS.map((preset) => {
+                    const isSelected = activePresetId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => handleApplyPreset(preset)}
+                        aria-pressed={isSelected}
+                        className={`cursor-pointer rounded-lg border px-3 py-2 text-left transition-all ${
+                          isSelected
+                            ? 'border-[#FF5500] bg-[#FF5500]/10 text-[var(--ink-primary)]'
+                            : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
+                        }`}
+                      >
+                        <p className={`text-xs font-bold ${isSelected ? 'text-[#FF5500]' : 'text-[var(--ink-primary)]'}`}>
+                          {preset.label[lang]}
+                        </p>
+                        <p className="mt-0.5 text-[10.5px] leading-snug text-[var(--ink-muted)]">
+                          {preset.summary[lang]}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Step 01: Cargo Colorway */}
+            <div className="mt-5 pt-4 border-t border-[var(--border-hairline)]">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-mono-tech text-[var(--ink-secondary)]">
+                <span className="font-bold text-[var(--ink-primary)]">
+                  <span className="font-mono-tech text-[#FF5500] mr-1.5">01</span>
                   {copy.configurator.colorLabel}
                 </span>
-                <span className="font-semibold text-[var(--ink-primary)]">
+                <span className="font-semibold text-[var(--ink-secondary)]">
                   {activeColorway.name[lang]}
                 </span>
               </div>
 
-              <div className="mt-3 flex items-center gap-3">
+              <div className="mt-2.5 flex items-center gap-3">
                 {activeModel.colorways.map((color) => {
                   const isActive = color.id === activeColorway.id;
                   return (
@@ -496,87 +731,265 @@ export function LineupConfigurator() {
                       onClick={() => handleSelectColor(color.id)}
                       aria-label={color.name[lang]}
                       aria-pressed={isActive}
-                      className={`w-9 h-9 rounded-full border border-[var(--border-strong)] transition-transform cursor-pointer ${
+                      className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                         isActive
-                          ? 'ring-2 ring-[#FF5500] ring-offset-2 ring-offset-[var(--bg-canvas)] scale-105'
-                          : 'hover:scale-105 opacity-85 hover:opacity-100'
+                          ? 'border-[#FF5500] bg-[var(--bg-surface)] text-[var(--ink-primary)] ring-1 ring-[#FF5500]/30'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
                       }`}
-                      style={{ backgroundColor: color.hex }}
-                    />
+                    >
+                      <span
+                        className="h-4 w-4 rounded-full border border-black/20"
+                        style={{ backgroundColor: color.hex }}
+                        aria-hidden="true"
+                      />
+                      <span>{color.name[lang]}</span>
+                    </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Package Toggle (Available models only) */}
-            {hasNoBatteryOption && activeModel.noBatteryDiscountUsd && (
-              <div className="mt-6">
-                <p className="font-mono-tech text-xs text-[var(--ink-secondary)]">
-                  {copy.configurator.packageLabel}
-                </p>
-                <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setNoBattery(false)}
-                    aria-pressed={!noBattery}
-                    className={`btn-tactile text-left px-3.5 py-3 rounded-lg border cursor-pointer ${
-                      !noBattery
-                        ? 'bg-[var(--bg-surface)] border-[#FF5500] text-[var(--ink-primary)] surface-card'
-                        : 'bg-[var(--bg-surface)]/70 border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
-                    }`}
-                  >
-                    <span className="block text-xs font-semibold leading-snug">
-                      {copy.configurator.standardPkg}
+            {isCustomizable && (
+              <>
+                {/* Step 02: Power Core & Battery */}
+                <div className="mt-5 pt-4 border-t border-[var(--border-hairline)]">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-xs font-bold text-[var(--ink-primary)]">
+                      <span className="font-mono-tech text-[#FF5500] mr-1.5">02</span>
+                      {lang === 'en' ? 'Power Core & Battery' : '动力电池包（快拆热插拔）'}
+                    </h3>
+                    <span className="text-[11px] text-[var(--ink-muted)]">
+                      {lang === 'en' ? 'Pick range for your trips' : '按出行天数选配续航'}
                     </span>
-                    <span className="mt-1 block font-mono-tech text-[11px] text-[var(--ink-secondary)] tabular-nums">
-                      {formatPrice(activeModel.priceUsd, currency)}
-                    </span>
-                  </button>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setNoBattery(true)}
-                    aria-pressed={noBattery}
-                    className={`btn-tactile text-left px-3.5 py-3 rounded-lg border cursor-pointer ${
-                      noBattery
-                        ? 'bg-[var(--bg-surface)] border-[#FF5500] text-[var(--ink-primary)] surface-card'
-                        : 'bg-[var(--bg-surface)]/70 border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
-                    }`}
-                  >
-                    <span className="block text-xs font-semibold leading-snug">
-                      {copy.configurator.noBatteryPkg}
-                    </span>
-                    <span className="mt-1 block font-mono-tech text-[11px] font-semibold text-[#FF5500] tabular-nums">
-                      -{formatPrice(activeModel.noBatteryDiscountUsd, currency)}
-                    </span>
-                  </button>
+                  <div className="mt-2.5 space-y-2">
+                    {BATTERY_OPTIONS.map((opt) => {
+                      const isSelected = batteryTier === opt.id;
+                      const delta =
+                        opt.id === 'no-battery' && activeModel.noBatteryDiscountUsd
+                          ? -activeModel.noBatteryDiscountUsd
+                          : opt.deltaUsd;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setBatteryTier(opt.id);
+                            setActivePresetId('custom');
+                          }}
+                          aria-pressed={isSelected}
+                          className={`btn-tactile w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                            isSelected
+                              ? 'border-[#FF5500] bg-[var(--bg-surface)] ring-1 ring-[#FF5500]/25 surface-card'
+                              : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/65 hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-xs sm:text-[13px] font-semibold text-[var(--ink-primary)]">
+                                {opt.name[lang]}
+                              </span>
+                              {opt.badge && (
+                                <span className="shrink-0 rounded bg-[#FF5500]/12 px-1.5 py-0.5 font-mono-tech text-[10px] font-bold text-[#FF5500]">
+                                  {opt.badge[lang]}
+                                </span>
+                              )}
+                            </div>
+                            <span
+                              className={`shrink-0 font-mono-tech text-xs font-semibold tabular-nums ${
+                                delta < 0
+                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  : delta === 0
+                                    ? 'text-[var(--ink-muted)]'
+                                    : 'text-[var(--ink-primary)]'
+                              }`}
+                            >
+                              {formatDelta(delta)}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11px] leading-snug text-[var(--ink-secondary)]">
+                            {opt.guide[lang]}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+
+                {/* Step 03: Suspension & Tires */}
+                <div className="mt-5 pt-4 border-t border-[var(--border-hairline)]">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-xs font-bold text-[var(--ink-primary)]">
+                      <span className="font-mono-tech text-[#FF5500] mr-1.5">03</span>
+                      {lang === 'en' ? 'Suspension & Tires' : '避震弹簧与全地形胎组'}
+                    </h3>
+                    <span className="text-[11px] text-[var(--ink-muted)]">
+                      {lang === 'en' ? 'Match your terrain' : '按常见路况选配'}
+                    </span>
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {SUSPENSION_OPTIONS.map((opt) => {
+                      const isSelected = suspensionTier === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setSuspensionTier(opt.id);
+                            setActivePresetId('custom');
+                          }}
+                          aria-pressed={isSelected}
+                          className={`btn-tactile flex flex-col justify-between cursor-pointer rounded-xl border p-3 text-left transition-all ${
+                            isSelected
+                              ? 'border-[#FF5500] bg-[var(--bg-surface)] ring-1 ring-[#FF5500]/25 surface-card'
+                              : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/65 hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              {opt.badge ? (
+                                <span className="rounded bg-[#FF5500]/12 px-1.5 py-0.5 font-mono-tech text-[10px] font-bold text-[#FF5500]">
+                                  {opt.badge[lang]}
+                                </span>
+                              ) : (
+                                <span className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                                  {lang === 'en' ? 'Standard' : '原厂标配'}
+                                </span>
+                              )}
+                              <span className="font-mono-tech text-xs font-semibold tabular-nums text-[var(--ink-primary)]">
+                                {formatDelta(opt.deltaUsd)}
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-xs font-semibold leading-snug text-[var(--ink-primary)]">
+                              {opt.name[lang]}
+                            </p>
+                          </div>
+                          <p className="mt-1.5 text-[11px] leading-snug text-[var(--ink-secondary)]">
+                            {opt.guide[lang]}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Step 04: Seating & Cockpit */}
+                <div className="mt-5 pt-4 border-t border-[var(--border-hairline)]">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-xs font-bold text-[var(--ink-primary)]">
+                      <span className="font-mono-tech text-[#FF5500] mr-1.5">04</span>
+                      {lang === 'en' ? 'Seating & Cockpit Kit' : '骑行坐板与仪表照明套件'}
+                    </h3>
+                    <span className="text-[11px] text-[var(--ink-muted)]">
+                      {lang === 'en' ? 'Walk-assist or seated riding' : '拖行或坐姿骑行自由选配'}
+                    </span>
+                  </div>
+
+                  <div className="mt-2.5 space-y-2">
+                    {COCKPIT_OPTIONS.map((opt) => {
+                      const isSelected = cockpitTier === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setCockpitTier(opt.id);
+                            setActivePresetId('custom');
+                          }}
+                          aria-pressed={isSelected}
+                          className={`btn-tactile w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                            isSelected
+                              ? 'border-[#FF5500] bg-[var(--bg-surface)] ring-1 ring-[#FF5500]/25 surface-card'
+                              : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/65 hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-xs sm:text-[13px] font-semibold text-[var(--ink-primary)]">
+                                {opt.name[lang]}
+                              </span>
+                              {opt.badge && (
+                                <span className="shrink-0 rounded bg-[#FF5500]/12 px-1.5 py-0.5 font-mono-tech text-[10px] font-bold text-[#FF5500]">
+                                  {opt.badge[lang]}
+                                </span>
+                              )}
+                            </div>
+                            <span className="shrink-0 font-mono-tech text-xs font-semibold tabular-nums text-[var(--ink-primary)]">
+                              {formatDelta(opt.deltaUsd)}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11px] leading-snug text-[var(--ink-secondary)]">
+                            {opt.guide[lang]}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Step 05: Modular Cargo Expansion (Multi-Select) */}
+                <div className="mt-5 pt-4 border-t border-[var(--border-hairline)]">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-xs font-bold text-[var(--ink-primary)]">
+                      <span className="font-mono-tech text-[#FF5500] mr-1.5">05</span>
+                      {lang === 'en' ? 'Modular Cargo Expansion' : '拓展挂载模块（可多选）'}
+                    </h3>
+                    <span className="text-[11px] text-[var(--ink-muted)]">
+                      {lang === 'en' ? 'Factory-fitted before dispatch' : '出厂预装同步直发'}
+                    </span>
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {CUSTOM_ADDON_OPTIONS.map((addon) => {
+                      const isChecked = selectedAddons.includes(addon.id);
+                      return (
+                        <button
+                          key={addon.id}
+                          type="button"
+                          onClick={() => handleToggleAddon(addon.id)}
+                          aria-pressed={isChecked}
+                          className={`btn-tactile flex items-start gap-2.5 cursor-pointer rounded-xl border p-3 text-left transition-all ${
+                            isChecked
+                              ? 'border-[#FF5500] bg-[var(--bg-surface)] ring-1 ring-[#FF5500]/25 surface-card'
+                              : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/65 hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                              isChecked
+                                ? 'border-[#FF5500] bg-[#FF5500] text-white'
+                                : 'border-[var(--border-strong)] bg-[var(--bg-canvas)]'
+                            }`}
+                          >
+                            {isChecked && <Check size={11} weight="bold" />}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-baseline justify-between gap-2">
+                              <span className="text-xs font-semibold leading-snug text-[var(--ink-primary)]">
+                                {addon.name[lang]}
+                              </span>
+                              <span className="shrink-0 font-mono-tech text-[11px] font-semibold tabular-nums text-[#FF5500]">
+                                {formatDelta(addon.deltaUsd)}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-[11px] leading-snug text-[var(--ink-secondary)]">
+                              {addon.guide[lang]}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
             )}
 
-            {/* 2x2 Key Spec Cards */}
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              {activeModel.heroSpecs.map((spec) => (
-                <div
-                  key={spec.label.en}
-                  className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] surface-card p-3.5"
-                >
-                  <p className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
-                    {spec.label[lang]}
-                  </p>
-                  <p className="mt-1 font-mono-tech text-xl font-semibold tabular-nums text-[var(--ink-primary)]">
-                    {spec.value}
-                  </p>
-                  <p className="mt-1 text-xs text-[var(--ink-secondary)] leading-snug">
-                    {spec.note[lang]}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/* Primary CTA */}
-            <div className="mt-6">
-              {activeModel.status === 'available' ? (
+            {/* Primary CTA + Total Summary */}
+            <div className="mt-5 pt-4 border-t border-[var(--border-hairline)]">
+              {isCustomizable ? (
                 <MagneticButton className="w-full" strength={5}>
                   <button
                     type="button"
@@ -592,7 +1005,8 @@ export function LineupConfigurator() {
                       <>
                         <ShoppingBag size={19} weight="bold" aria-hidden="true" />
                         <span>
-                          {copy.configurator.addToCart} · {formatPrice(effectivePriceUsd, currency)}
+                          {lang === 'en' ? 'Add Custom Build' : '将定制配置加入购物车'} ·{' '}
+                          {formatPrice(effectivePriceUsd, currency)}
                         </span>
                       </>
                     )}
@@ -626,18 +1040,17 @@ export function LineupConfigurator() {
                   </button>
                 </MagneticButton>
               )}
-            </div>
 
-            {/* Shipping & Warranty Micro-Icons */}
-            <div className="mt-4 space-y-2 text-xs text-[var(--ink-secondary)]">
-              <p className="flex items-center gap-2">
-                <Truck size={15} className="text-[#FF5500] shrink-0" aria-hidden="true" />
-                <span>{copy.configurator.freeShipping}</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <ShieldCheck size={15} className="text-[#FF5500] shrink-0" aria-hidden="true" />
-                <span>{copy.configurator.warranty}</span>
-              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[var(--ink-secondary)]">
+                <p className="flex items-center gap-1.5">
+                  <Truck size={14} className="text-[#FF5500] shrink-0" aria-hidden="true" />
+                  <span>{copy.configurator.freeShipping}</span>
+                </p>
+                <p className="flex items-center gap-1.5">
+                  <ShieldCheck size={14} className="text-[#FF5500] shrink-0" aria-hidden="true" />
+                  <span>{copy.configurator.warranty}</span>
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -676,12 +1089,12 @@ export function LineupConfigurator() {
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
-                <div className="mt-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] surface-card p-5 sm:p-8">
+                <div className="mt-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] surface-card p-5 sm:p-7">
                   <div className="overflow-x-auto -mx-2 px-2">
                     <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                       <thead>
                         <tr className="border-b border-[var(--border-strong)]">
-                          <th className="py-3.5 pr-4 font-mono-tech text-xs text-[var(--ink-muted)] w-[22%]">
+                          <th className="py-3 pr-4 font-mono-tech text-xs text-[var(--ink-muted)] w-[22%]">
                             {lang === 'en' ? 'Specification' : '核心参数'}
                           </th>
                           {PRODUCT_MODELS.map((model) => {
@@ -689,7 +1102,7 @@ export function LineupConfigurator() {
                             return (
                               <th
                                 key={model.id}
-                                className={`py-3.5 px-4 font-display text-sm font-semibold ${
+                                className={`py-3 px-4 font-display text-sm font-semibold ${
                                   isSelected
                                     ? 'text-[#FF5500] bg-[#FF5500]/[0.06] rounded-t-lg'
                                     : 'text-[var(--ink-primary)]'
@@ -712,7 +1125,7 @@ export function LineupConfigurator() {
                           >
                             <th
                               scope="row"
-                              className="py-3 pr-4 font-medium text-[var(--ink-secondary)] text-xs sm:text-sm"
+                              className="py-2.5 pr-4 font-medium text-[var(--ink-secondary)] text-xs sm:text-sm"
                             >
                               {copy.configurator.specLabels[specKey]}
                             </th>
@@ -721,7 +1134,7 @@ export function LineupConfigurator() {
                               return (
                                 <td
                                   key={`${model.id}-${specKey}`}
-                                  className={`py-3 px-4 font-mono-tech text-xs sm:text-[13px] tabular-nums ${
+                                  className={`py-2.5 px-4 font-mono-tech text-xs sm:text-[13px] tabular-nums ${
                                     isSelected
                                       ? 'text-[var(--ink-primary)] font-medium bg-[#FF5500]/[0.06]'
                                       : 'text-[var(--ink-secondary)]'
@@ -738,15 +1151,15 @@ export function LineupConfigurator() {
                   </div>
 
                   {/* 8-Item In-The-Box Checklist Grid */}
-                  <div className="mt-8 pt-7 border-t border-[var(--border-hairline)]">
+                  <div className="mt-6 pt-5 border-t border-[var(--border-hairline)]">
                     <h4 className="font-display text-base font-semibold text-[var(--ink-primary)]">
                       {copy.configurator.boxTitle}
                     </h4>
-                    <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                       {BOX_CONTENTS.map((item, idx) => (
                         <li
                           key={item.en}
-                          className="flex items-start gap-2.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] px-3.5 py-3 text-xs sm:text-sm text-[var(--ink-secondary)]"
+                          className="flex items-start gap-2 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] px-3 py-2.5 text-xs sm:text-sm text-[var(--ink-secondary)]"
                         >
                           <Check
                             size={15}
