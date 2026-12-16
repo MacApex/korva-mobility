@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
-import type { Currency, Lang } from '../data/catalog';
+import type { Currency, Lang, ModelId } from '../data/catalog';
 
 export type Theme = 'light' | 'dark';
 
@@ -23,6 +23,8 @@ const VALID_ROUTES = new Set<PageRoute>([
   'about',
   'support',
 ]);
+
+const VALID_CURRENCIES = new Set<Currency>(['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CNY']);
 
 const ROUTE_ALIASES: Record<string, PageRoute> = {
   '': 'home',
@@ -99,6 +101,13 @@ export interface CartItem {
   image: string;
 }
 
+export interface UserAccount {
+  name: string;
+  email: string;
+  region: Currency;
+  createdAt: string;
+}
+
 interface StoreContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
@@ -110,6 +119,12 @@ interface StoreContextValue {
   navigate: (next: PageRoute) => void;
   currency: Currency;
   setCurrency: (c: Currency) => void;
+  selectedModelId: ModelId;
+  setSelectedModelId: (id: ModelId) => void;
+  user: UserAccount | null;
+  signInAccount: (email: string, name?: string) => void;
+  registerAccount: (payload: { name: string; email: string; region: Currency }) => void;
+  signOutAccount: () => void;
   items: CartItem[];
   totalCount: number;
   subtotalUsd: number;
@@ -120,6 +135,12 @@ interface StoreContextValue {
   cartDialogRef: React.RefObject<HTMLDialogElement | null>;
   openCart: () => void;
   closeCart: () => void;
+  searchDialogRef: React.RefObject<HTMLDialogElement | null>;
+  openSearch: () => void;
+  closeSearch: () => void;
+  accountDialogRef: React.RefObject<HTMLDialogElement | null>;
+  openAccount: () => void;
+  closeAccount: () => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -133,6 +154,36 @@ function readInitialTheme(): Theme {
   }
 }
 
+function readInitialCurrency(): Currency {
+  if (typeof window === 'undefined') return 'USD';
+  try {
+    const saved = window.localStorage.getItem('korva-currency') as Currency | null;
+    return saved && VALID_CURRENCIES.has(saved) ? saved : 'USD';
+  } catch {
+    return 'USD';
+  }
+}
+
+function readInitialUser(): UserAccount | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem('korva-account');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<UserAccount>;
+    if (typeof parsed.email === 'string' && typeof parsed.name === 'string') {
+      return {
+        name: parsed.name,
+        email: parsed.email,
+        region: parsed.region && VALID_CURRENCIES.has(parsed.region) ? parsed.region : 'USD',
+        createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : new Date().toISOString(),
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function readInitialRoute(): PageRoute {
   if (typeof window === 'undefined') return 'home';
   return parseHashRoute(window.location.hash);
@@ -142,9 +193,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>('en');
   const [theme, setTheme] = useState<Theme>(readInitialTheme);
   const [route, setRoute] = useState<PageRoute>(readInitialRoute);
-  const [currency, setCurrency] = useState<Currency>('USD');
+  const [currency, setCurrencyState] = useState<Currency>(readInitialCurrency);
+  const [selectedModelId, setSelectedModelId] = useState<ModelId>('gt3-4wd');
+  const [user, setUser] = useState<UserAccount | null>(readInitialUser);
   const [items, setItems] = useState<CartItem[]>([]);
+
   const cartDialogRef = useRef<HTMLDialogElement | null>(null);
+  const searchDialogRef = useRef<HTMLDialogElement | null>(null);
+  const accountDialogRef = useRef<HTMLDialogElement | null>(null);
+
+  const setCurrency = useCallback((next: Currency) => {
+    setCurrencyState(next);
+    try {
+      window.localStorage.setItem('korva-currency', next);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -173,33 +238,77 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => window.cancelAnimationFrame(rafId);
   }, [route]);
 
+  const closeAllModals = useCallback(() => {
+    if (cartDialogRef.current?.open) cartDialogRef.current.close();
+    if (searchDialogRef.current?.open) searchDialogRef.current.close();
+    if (accountDialogRef.current?.open) accountDialogRef.current.close();
+  }, []);
+
   useEffect(() => {
     const handleHashChange = () => {
       const nextRoute = parseHashRoute(window.location.hash);
       setRoute(nextRoute);
-      if (cartDialogRef.current?.open) {
-        cartDialogRef.current.close();
-      }
+      closeAllModals();
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     };
 
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [closeAllModals]);
+
+  const openSearch = useCallback(() => {
+    const dialog = searchDialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
   }, []);
 
-  const navigate = useCallback((next: PageRoute) => {
-    if (cartDialogRef.current?.open) {
-      cartDialogRef.current.close();
-    }
-    const targetHash = routeToHash(next);
-    setRoute(next);
-    if (typeof window !== 'undefined') {
-      if (window.location.hash !== targetHash) {
-        window.location.hash = targetHash;
-      }
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  const closeSearch = useCallback(() => {
+    const dialog = searchDialogRef.current;
+    if (dialog && dialog.open) {
+      dialog.close();
     }
   }, []);
+
+  const openAccount = useCallback(() => {
+    const dialog = accountDialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, []);
+
+  const closeAccount = useCallback(() => {
+    const dialog = accountDialogRef.current;
+    if (dialog && dialog.open) {
+      dialog.close();
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        openSearch();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [openSearch]);
+
+  const navigate = useCallback(
+    (next: PageRoute) => {
+      closeAllModals();
+      const targetHash = routeToHash(next);
+      setRoute(next);
+      if (typeof window !== 'undefined') {
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    },
+    [closeAllModals],
+  );
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -209,10 +318,59 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setLang((prev) => {
       const next = prev === 'en' ? 'zh' : 'en';
       document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
-      setCurrency(next === 'zh' ? 'CNY' : 'USD');
       return next;
     });
   }, []);
+
+  const persistUser = useCallback((account: UserAccount | null) => {
+    setUser(account);
+    try {
+      if (account) {
+        window.localStorage.setItem('korva-account', JSON.stringify(account));
+      } else {
+        window.localStorage.removeItem('korva-account');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const registerAccount = useCallback(
+    (payload: { name: string; email: string; region: Currency }) => {
+      const created: UserAccount = {
+        name: payload.name.trim(),
+        email: payload.email.trim().toLowerCase(),
+        region: payload.region,
+        createdAt: new Date().toISOString().slice(0, 10),
+      };
+      persistUser(created);
+      setCurrency(payload.region);
+    },
+    [persistUser, setCurrency],
+  );
+
+  const signInAccount = useCallback(
+    (email: string, name?: string) => {
+      const cleanedEmail = email.trim().toLowerCase();
+      const inferredName =
+        name?.trim() ||
+        cleanedEmail
+          .split('@')[0]
+          .replace(/[._-]+/g, ' ')
+          .replace(/\b\w/g, (ch) => ch.toUpperCase());
+      persistUser({
+        name: inferredName || 'KORVA Member',
+        email: cleanedEmail,
+        region: currency,
+        createdAt: new Date().toISOString().slice(0, 10),
+      });
+    },
+    [currency, persistUser],
+  );
+
+  const signOutAccount = useCallback(() => {
+    persistUser(null);
+  }, [persistUser]);
 
   const openCart = useCallback(() => {
     const dialog = cartDialogRef.current;
@@ -274,6 +432,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         navigate,
         currency,
         setCurrency,
+        selectedModelId,
+        setSelectedModelId,
+        user,
+        signInAccount,
+        registerAccount,
+        signOutAccount,
         items,
         totalCount,
         subtotalUsd,
@@ -284,6 +448,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cartDialogRef,
         openCart,
         closeCart,
+        searchDialogRef,
+        openSearch,
+        closeSearch,
+        accountDialogRef,
+        openAccount,
+        closeAccount,
       }}
     >
       {children}

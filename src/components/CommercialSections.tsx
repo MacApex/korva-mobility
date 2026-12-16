@@ -3,7 +3,6 @@ import {
   ArrowRight,
   BookOpen,
   CalendarBlank,
-  CaretRight,
   Check,
   CheckCircle,
   Clock,
@@ -12,7 +11,6 @@ import {
   Gift,
   GlobeHemisphereWest,
   Handshake,
-  House,
   ShieldCheck,
   ShoppingBag,
   Tag,
@@ -43,58 +41,6 @@ function routeHref(route: PageRoute): string {
   return route === 'home' ? '#/' : `#/${route}`;
 }
 
-export interface PageBannerProps {
-  title: string;
-  subtitle: string;
-  pageLabel: string;
-}
-
-export function PageBanner({ title, subtitle, pageLabel }: PageBannerProps) {
-  const { lang, navigate } = useStore();
-  const copy = getCopy(lang);
-
-  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    navigate('home');
-  };
-
-  return (
-    <section className="tech-grid-surface border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] py-14 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <nav
-          aria-label={lang === 'en' ? 'Breadcrumb' : '页面导航'}
-          className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]"
-        >
-          <a
-            href={routeHref('home')}
-            onClick={handleHomeClick}
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
-          >
-            <House size={14} weight="bold" aria-hidden="true" />
-            <span>{copy.nav.home}</span>
-          </a>
-          <CaretRight size={12} weight="bold" className="text-[var(--ink-muted)]" aria-hidden="true" />
-          <span className="font-semibold text-[var(--accent)]" aria-current="page">
-            {pageLabel}
-          </span>
-        </nav>
-
-        <div className="mt-5 max-w-2xl">
-          <SplitHeading
-            as="h1"
-            immediate
-            text={title}
-            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[3rem] lg:leading-[1.08]"
-          />
-          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-            {subtitle}
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function HomeDirectoryGrid() {
   const { lang, navigate } = useStore();
 
@@ -111,14 +57,14 @@ export function HomeDirectoryGrid() {
             route: 'shop',
             icon: ShoppingBag,
             title: 'Shop & Configure',
-            desc: 'Compare KORVA R4, R2, Air, and Mono chassis with 13 specs and modular gear.',
+            desc: 'Compare KORVA R4, R2, Air, and Mono chassis with multi-angle studio views.',
             cta: 'Open Store',
           },
           {
             route: 'engineering',
             icon: Wrench,
             title: 'Engineering & Cockpit',
-            desc: 'Inspect the 5 mechanical upgrades, interactive 2.4" OLED pins, and field reel.',
+            desc: 'Inspect 5 mechanical upgrades, interactive 2.4" OLED pins, and field video.',
             cta: 'Explore Systems',
           },
           {
@@ -141,7 +87,7 @@ export function HomeDirectoryGrid() {
             route: 'shop',
             icon: ShoppingBag,
             title: '车型选购与定制',
-            desc: '对比 KORVA R4、R2、Air 与 Mono 四大底盘参数及模块化户外配件。',
+            desc: '对比 KORVA R4、R2、Air 与 Mono 四大底盘，多视角细节放大选配。',
             cta: '进入商城',
           },
           {
@@ -173,51 +119,51 @@ export function HomeDirectoryGrid() {
   };
 
   return (
-    <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-24">
+    <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-12 lg:py-14">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="max-w-2xl">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <SplitHeading
             as="h2"
             text={lang === 'en' ? 'Explore every dimension of KORVA.' : '深入探索 KORVA 全系体验。'}
-            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]"
+            className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
           />
-          <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+          <p className="text-sm text-[var(--ink-secondary)]">
             {lang === 'en'
-              ? 'Jump directly to chassis configuration, mechanical engineering, seasonal offers, or trail guides.'
-              : '直达车型定制、底层工程拆解、首发礼遇活动或户外实战日志。'}
+              ? 'Jump directly to chassis configuration, engineering, offers, or guides.'
+              : '一键直达选配商城、机械拆解、限时礼遇与户外日志。'}
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tiles.map((tile, idx) => {
             const Icon = tile.icon;
             return (
               <SpotlightCard
                 key={tile.route}
-                delay={idx * 0.06}
+                delay={idx * 0.05}
                 className="group rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-colors hover:border-[var(--accent)]/50 dark:shadow-none"
               >
                 <a
                   href={routeHref(tile.route)}
                   onClick={handleTileClick(tile.route)}
-                  className="relative z-20 flex h-full flex-col justify-between gap-6 p-6"
+                  className="relative z-20 flex h-full flex-col justify-between gap-4 p-5"
                 >
                   <div>
-                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--accent)]">
-                      <Icon size={20} weight="bold" aria-hidden="true" />
+                    <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--accent)]">
+                      <Icon size={18} weight="bold" aria-hidden="true" />
                     </div>
-                    <h3 className="mt-4 font-display text-lg font-semibold text-[var(--ink-primary)]">
+                    <h3 className="mt-3 font-display text-base font-bold text-[var(--ink-primary)]">
                       {tile.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
                       {tile.desc}
                     </p>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)]">
                     <span>{tile.cta}</span>
                     <ArrowRight
-                      size={15}
+                      size={14}
                       weight="bold"
                       className="transition-transform group-hover:translate-x-1"
                       aria-hidden="true"
@@ -247,11 +193,14 @@ function getRemainingParts(totalSeconds: number) {
   };
 }
 
+/**
+ * Offers Page Lead Section: High-Contrast Dark Obsidian Campaign Drop
+ * Visually distinct from the bright Storefront and Editorial pages.
+ */
 export function PromoOfferBanner() {
   const { lang, navigate } = useStore();
   const copy = getCopy(lang);
 
-  // Rolling 3d 14h 42m 18s seasonal launch countdown
   const [secondsLeft, setSecondsLeft] = useState(3 * 86400 + 14 * 3600 + 42 * 60 + 18);
   const [copied, setCopied] = useState(false);
 
@@ -265,9 +214,7 @@ export function PromoOfferBanner() {
   const handleCopyCode = () => {
     const code = copy.promo.code;
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(code).catch(() => {
-        // Fallback already handled by visual confirmation state
-      });
+      navigator.clipboard.writeText(code).catch(() => {});
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2200);
@@ -281,39 +228,39 @@ export function PromoOfferBanner() {
   const parts = getRemainingParts(secondsLeft);
 
   return (
-    <section
-      id="promo"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-24"
-    >
+    <section id="promo" className="bg-[var(--bg-canvas)] pt-6 pb-10 sm:pt-8 sm:pb-12">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <SpotlightCard
-          as="div"
-          className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_10px_34px_rgba(15,23,42,0.06)] dark:shadow-none sm:p-10 lg:p-12"
-        >
-          <div className="relative z-20 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0E1116] p-6 text-white shadow-[0_20px_60px_rgba(11,13,16,0.22)] sm:p-8 lg:p-10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#FF5500]/20 blur-3xl"
+          />
+
+          <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent)]">
-                <Tag size={14} weight="fill" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#FF5500]/40 bg-[#FF5500]/15 px-3 py-1 text-xs font-semibold text-[#FF7A38]">
+                <Tag size={13} weight="fill" aria-hidden="true" />
                 <span>{copy.promo.badge}</span>
               </div>
 
               <SplitHeading
-                as="h2"
+                as="h1"
+                immediate
                 text={copy.promo.heading}
-                className="mt-5 font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]"
+                className="mt-4 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-[2.35rem] lg:leading-[1.12]"
               />
 
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#C2CBD6] sm:text-base">
                 {copy.promo.sub}
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3.5">
-                <div className="inline-flex items-center gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5">
                   <div>
-                    <p className="text-[11px] font-medium text-[var(--ink-muted)]">
+                    <p className="text-[10px] font-medium text-[#98A4B3]">
                       {copy.promo.codeLabel}
                     </p>
-                    <p className="font-mono-tech text-base font-bold text-[var(--ink-primary)]">
+                    <p className="font-mono-tech text-base font-bold text-white">
                       {copy.promo.code}
                     </p>
                   </div>
@@ -322,10 +269,10 @@ export function PromoOfferBanner() {
                     type="button"
                     onClick={handleCopyCode}
                     aria-live="polite"
-                    className={`btn-tactile inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold ${
+                    className={`btn-tactile inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                       copied
-                        ? 'border-emerald-600 bg-emerald-600 text-white'
-                        : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                        ? 'border-emerald-500 bg-emerald-600 text-white'
+                        : 'border-white/20 bg-white/10 text-white hover:border-[#FF5500] hover:bg-[#FF5500]'
                     }`}
                   >
                     {copied ? (
@@ -346,7 +293,7 @@ export function PromoOfferBanner() {
                   <a
                     href={routeHref('shop')}
                     onClick={handleConfigureClick}
-                    className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+                    className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
                   >
                     <span>{copy.promo.cta}</span>
                     <ArrowRight size={16} weight="bold" aria-hidden="true" />
@@ -355,15 +302,15 @@ export function PromoOfferBanner() {
               </div>
             </div>
 
-            <div className="space-y-4 lg:col-span-5">
-              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
-                  <Timer size={16} weight="bold" className="text-[var(--accent)]" aria-hidden="true" />
+            <div className="space-y-3.5 lg:col-span-5">
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#C2CBD6]">
+                  <Timer size={15} weight="bold" className="text-[#FF6A1A]" aria-hidden="true" />
                   <span>{copy.promo.countdownLabel}</span>
                 </div>
 
                 <div
-                  className="mt-4 grid grid-cols-4 gap-2.5"
+                  className="mt-3 grid grid-cols-4 gap-2"
                   aria-label={copy.promo.countdownLabel}
                 >
                   {(
@@ -376,12 +323,12 @@ export function PromoOfferBanner() {
                   ).map(([unitKey, val]) => (
                     <div
                       key={unitKey}
-                      className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-3 text-center"
+                      className="rounded-lg border border-white/10 bg-[#151A22] px-2 py-2.5 text-center"
                     >
-                      <p className="font-mono-tech text-2xl font-bold text-[var(--ink-primary)] tabular-nums sm:text-3xl">
+                      <p className="font-mono-tech text-xl font-bold text-white tabular-nums sm:text-2xl">
                         {val}
                       </p>
-                      <p className="mt-1 text-[11px] font-medium text-[var(--ink-muted)]">
+                      <p className="mt-0.5 text-[10px] font-medium text-[#98A4B3]">
                         {copy.promo.units[unitKey]}
                       </p>
                     </div>
@@ -389,79 +336,89 @@ export function PromoOfferBanner() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-white">
+              <div className="flex items-center gap-3.5 rounded-xl border border-[#FF5500]/35 bg-[#FF5500]/12 p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FF5500] text-white">
                   <Gift size={20} weight="fill" aria-hidden="true" />
                 </div>
-                <div>
-                  <p className="text-xs font-semibold text-[var(--accent)]">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-[#FF7A38]">
                     {copy.promo.bundleTitle}
                   </p>
-                  <p className="mt-1 font-display text-base font-semibold text-[var(--ink-primary)]">
+                  <p className="mt-0.5 font-display text-sm font-bold text-white">
                     {copy.promo.bundleItem}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                    {copy.promo.bundleNote}
-                  </p>
+                  <p className="mt-0.5 text-xs text-[#C2CBD6]">{copy.promo.bundleNote}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="relative z-20 mt-10 grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="relative z-10 mt-7 grid grid-cols-2 gap-4 border-t border-white/10 pt-6 lg:grid-cols-4">
             {copy.promo.assurances.map((item, idx) => {
               const Icon = ASSURANCE_ICONS[idx] ?? ShieldCheck;
               return (
-                <div key={item.title} className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--accent)]">
-                    <Icon size={18} weight="bold" aria-hidden="true" />
+                <div key={item.title} className="flex items-start gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-[#FF6A1A]">
+                    <Icon size={16} weight="bold" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="font-display text-sm font-semibold text-[var(--ink-primary)]">
-                      {item.title}
-                    </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                      {item.note}
-                    </p>
+                    <p className="font-display text-xs font-bold text-white">{item.title}</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#98A4B3]">{item.note}</p>
                   </div>
                 </div>
               );
             })}
           </div>
-        </SpotlightCard>
+        </div>
       </div>
     </section>
   );
 }
 
+/**
+ * About Page Lead Section: Photographic Widescreen Manifesto + Hubs & Metrics
+ */
 export function BrandStorySection() {
   const { lang } = useStore();
   const copy = getCopy(lang);
 
   return (
-    <section
-      id="about"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-28"
-    >
+    <section id="about" className="bg-[var(--bg-canvas)] pt-6 pb-10 sm:pt-8 sm:pb-12">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="max-w-2xl">
-          <SplitHeading
-            as="h2"
-            text={copy.about.heading}
-            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]"
+        {/* Cinematic Widescreen Photo Banner */}
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[#0E1116]">
+          <div className="aspect-[16/7] sm:aspect-[21/7] w-full overflow-hidden">
+            <img
+              src="./media/scene-camping.jpg"
+              alt={copy.about.heading}
+              className="h-full w-full object-cover object-center"
+            />
+          </div>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#0B0D10]/90 via-[#0B0D10]/35 to-transparent"
           />
-          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-            {copy.about.sub}
-          </p>
+          <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
+            <SplitHeading
+              as="h1"
+              immediate
+              text={copy.about.heading}
+              className="max-w-2xl font-display text-2xl font-bold tracking-tight text-white sm:text-4xl"
+            />
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#D8E0EA] sm:text-base">
+              {copy.about.sub}
+            </p>
+          </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none sm:p-8 lg:col-span-6">
-            <p className="text-base leading-relaxed text-[var(--ink-primary)] sm:text-[17px]">
+        {/* Asymmetric Story + 3 Metric Pillars */}
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="flex flex-col justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none lg:col-span-7">
+            <p className="text-sm leading-relaxed text-[var(--ink-primary)] sm:text-base">
               {copy.about.body}
             </p>
 
-            <div className="mt-8 border-t border-[var(--border-hairline)] pt-6">
+            <div className="mt-6 border-t border-[var(--border-hairline)] pt-5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-secondary)]">
                 <GlobeHemisphereWest
                   size={16}
@@ -472,7 +429,7 @@ export function BrandStorySection() {
                 <span>{copy.about.hubsLabel}</span>
               </div>
 
-              <div className="mt-3.5 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {copy.about.hubs.map((hub) => (
                   <span
                     key={hub}
@@ -485,24 +442,24 @@ export function BrandStorySection() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-6 lg:grid-cols-1">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1">
             {copy.about.metrics.map((metric, idx) => (
               <SpotlightCard
                 key={metric.label}
-                delay={idx * 0.08}
-                className="flex flex-col justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none sm:flex-row sm:items-center sm:gap-6"
+                delay={idx * 0.06}
+                className="flex items-center gap-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none"
               >
-                <div className="relative z-20 shrink-0">
+                <div className="relative z-20 w-20 shrink-0">
                   <AnimatedCounter
                     value={metric.value}
-                    className="font-display text-3xl font-bold tracking-tight text-[var(--accent)] tabular-nums sm:text-4xl"
+                    className="font-display text-2xl font-bold tracking-tight text-[var(--accent)] tabular-nums sm:text-3xl"
                   />
                 </div>
-                <div className="relative z-20 mt-2 sm:mt-0 sm:flex-1">
-                  <h3 className="font-display text-base font-semibold text-[var(--ink-primary)]">
+                <div className="relative z-20 flex-1">
+                  <h2 className="font-display text-sm font-bold text-[var(--ink-primary)]">
                     {metric.label}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  </h2>
+                  <p className="mt-0.5 text-xs leading-snug text-[var(--ink-secondary)]">
                     {metric.note}
                   </p>
                 </div>
@@ -521,11 +478,14 @@ interface PartnerErrors {
   email?: string;
 }
 
+/**
+ * Affiliate Page: Asymmetric 2-Column Split Workspace
+ * Left: Commission Headline + Stacked Perks; Right: Directly Open Application Form above the fold.
+ */
 export function AffiliateProgramSection() {
   const { lang } = useStore();
   const copy = getCopy(lang);
 
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [name, setName] = useState('');
   const [channel, setChannel] = useState('');
   const [email, setEmail] = useState('');
@@ -549,61 +509,67 @@ export function AffiliateProgramSection() {
   };
 
   return (
-    <section
-      id="affiliate"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-28"
-    >
+    <section id="affiliate" className="bg-[var(--bg-canvas)] pt-6 pb-14 sm:pt-8 sm:pb-16">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="max-w-2xl">
-          <SplitHeading
-            as="h2"
-            text={copy.affiliate.heading}
-            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]"
-          />
-          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-            {copy.affiliate.sub}
-          </p>
-        </div>
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          {/* Left Column: Pitch + 3 Compact Tier Rows */}
+          <div className="lg:col-span-6">
+            <SplitHeading
+              as="h1"
+              immediate
+              text={copy.affiliate.heading}
+              className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:leading-[1.1]"
+            />
+            <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+              {copy.affiliate.sub}
+            </p>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {copy.affiliate.tiers.map((tier, idx) => (
-            <SpotlightCard
-              key={tier.title}
-              delay={idx * 0.08}
-              className="flex flex-col justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none sm:p-8"
-            >
-              <div className="relative z-20">
-                <p className="font-display text-3xl font-bold tracking-tight text-[var(--accent)] tabular-nums sm:text-4xl">
-                  <AnimatedCounter value={tier.value} />
-                </p>
-                <h3 className="mt-4 font-display text-xl font-semibold text-[var(--ink-primary)]">
-                  {tier.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  {tier.desc}
-                </p>
+            <div className="mt-6 space-y-3">
+              {copy.affiliate.tiers.map((tier, idx) => (
+                <SpotlightCard
+                  key={tier.title}
+                  delay={idx * 0.06}
+                  className="flex items-start gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none sm:p-5"
+                >
+                  <div className="relative z-20 w-24 shrink-0">
+                    <p className="font-display text-xl font-bold tracking-tight text-[var(--accent)] tabular-nums sm:text-2xl">
+                      <AnimatedCounter value={tier.value} />
+                    </p>
+                  </div>
+                  <div className="relative z-20 flex-1">
+                    <h2 className="font-display text-base font-bold text-[var(--ink-primary)]">
+                      {tier.title}
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+                      {tier.desc}
+                    </p>
+                  </div>
+                </SpotlightCard>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Column: Always-Open Partner Application Form */}
+          <div className="lg:col-span-6">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_6px_28px_rgba(15,23,42,0.06)] dark:shadow-none sm:p-8">
+              <div className="flex items-center gap-2.5 border-b border-[var(--border-hairline)] pb-4">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FF5500]/12 text-[#FF5500]">
+                  <Handshake size={20} weight="bold" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="font-display text-lg font-bold text-[var(--ink-primary)]">
+                    {copy.affiliate.toggleOpen}
+                  </h2>
+                  <p className="text-xs text-[var(--ink-secondary)]">
+                    {lang === 'en'
+                      ? '2-day review for creators, outfitters & regional dealers.'
+                      : '面向户外博主、测评频道与区域经销商，2 个工作日内审核。'}
+                  </p>
+                </div>
               </div>
-            </SpotlightCard>
-          ))}
-        </div>
 
-        <div className="mt-8">
-          <MagneticButton>
-            <button
-              type="button"
-              onClick={() => setIsFormOpen((prev) => !prev)}
-              aria-expanded={isFormOpen}
-              className="btn-tactile inline-flex cursor-pointer items-center gap-2.5 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
-            >
-              <Handshake size={18} weight="bold" aria-hidden="true" />
-              <span>{isFormOpen ? copy.affiliate.toggleClose : copy.affiliate.toggleOpen}</span>
-            </button>
-          </MagneticButton>
-
-          {isFormOpen && (
-            <div className="mt-6 max-w-2xl rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_4px_20px_rgba(15,23,42,0.06)] dark:shadow-none sm:p-8">
               {submitted ? (
-                <div role="status" aria-live="polite" className="flex items-start gap-3">
+                <div role="status" aria-live="polite" className="mt-6 flex items-start gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5">
                   <CheckCircle
                     size={26}
                     weight="fill"
@@ -611,86 +577,84 @@ export function AffiliateProgramSection() {
                     aria-hidden="true"
                   />
                   <div>
-                    <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+                    <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
                       {copy.affiliate.successTitle}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
                       {copy.affiliate.successBody}
                     </p>
                   </div>
                 </div>
               ) : (
-                <form noValidate onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="affiliate-name"
-                        className="block text-sm font-medium text-[var(--ink-primary)]"
+                <form noValidate onSubmit={handleSubmit} className="mt-5 space-y-4">
+                  <div>
+                    <label
+                      htmlFor="affiliate-name"
+                      className="block text-xs font-semibold text-[var(--ink-primary)]"
+                    >
+                      {copy.affiliate.nameLabel}
+                    </label>
+                    <input
+                      id="affiliate-name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                      }}
+                      placeholder={copy.affiliate.namePlaceholder}
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? 'affiliate-name-err' : undefined}
+                      className="mt-1.5 block w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                    {errors.name && (
+                      <p
+                        id="affiliate-name-err"
+                        role="alert"
+                        className="mt-1 flex items-center gap-1 text-xs font-medium text-[var(--accent)]"
                       >
-                        {copy.affiliate.nameLabel}
-                      </label>
-                      <input
-                        id="affiliate-name"
-                        type="text"
-                        value={name}
-                        onChange={(e) => {
-                          setName(e.target.value);
-                          if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
-                        }}
-                        placeholder={copy.affiliate.namePlaceholder}
-                        aria-invalid={Boolean(errors.name)}
-                        aria-describedby={errors.name ? 'affiliate-name-err' : undefined}
-                        className="mt-1.5 block w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
-                      />
-                      {errors.name && (
-                        <p
-                          id="affiliate-name-err"
-                          role="alert"
-                          className="mt-1 flex items-center gap-1 text-xs font-medium text-[var(--accent)]"
-                        >
-                          <WarningCircle size={13} weight="fill" aria-hidden="true" />
-                          <span>{errors.name}</span>
-                        </p>
-                      )}
-                    </div>
+                        <WarningCircle size={13} weight="fill" aria-hidden="true" />
+                        <span>{errors.name}</span>
+                      </p>
+                    )}
+                  </div>
 
-                    <div>
-                      <label
-                        htmlFor="affiliate-email"
-                        className="block text-sm font-medium text-[var(--ink-primary)]"
+                  <div>
+                    <label
+                      htmlFor="affiliate-email"
+                      className="block text-xs font-semibold text-[var(--ink-primary)]"
+                    >
+                      {copy.affiliate.emailLabel}
+                    </label>
+                    <input
+                      id="affiliate-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                      }}
+                      placeholder={copy.affiliate.emailPlaceholder}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? 'affiliate-email-err' : undefined}
+                      className="mt-1.5 block w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                    {errors.email && (
+                      <p
+                        id="affiliate-email-err"
+                        role="alert"
+                        className="mt-1 flex items-center gap-1 text-xs font-medium text-[var(--accent)]"
                       >
-                        {copy.affiliate.emailLabel}
-                      </label>
-                      <input
-                        id="affiliate-email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
-                        }}
-                        placeholder={copy.affiliate.emailPlaceholder}
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={errors.email ? 'affiliate-email-err' : undefined}
-                        className="mt-1.5 block w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
-                      />
-                      {errors.email && (
-                        <p
-                          id="affiliate-email-err"
-                          role="alert"
-                          className="mt-1 flex items-center gap-1 text-xs font-medium text-[var(--accent)]"
-                        >
-                          <WarningCircle size={13} weight="fill" aria-hidden="true" />
-                          <span>{errors.email}</span>
-                        </p>
-                      )}
-                    </div>
+                        <WarningCircle size={13} weight="fill" aria-hidden="true" />
+                        <span>{errors.email}</span>
+                      </p>
+                    )}
                   </div>
 
                   <div>
                     <label
                       htmlFor="affiliate-channel"
-                      className="block text-sm font-medium text-[var(--ink-primary)]"
+                      className="block text-xs font-semibold text-[var(--ink-primary)]"
                     >
                       {copy.affiliate.channelLabel}
                     </label>
@@ -719,29 +683,37 @@ export function AffiliateProgramSection() {
                     )}
                   </div>
 
-                  <button
-                    type="submit"
-                    className="btn-tactile inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
-                  >
-                    <span>{copy.affiliate.submit}</span>
-                    <ArrowRight size={15} weight="bold" aria-hidden="true" />
-                  </button>
+                  <MagneticButton className="w-full" strength={4}>
+                    <button
+                      type="submit"
+                      className="btn-tactile inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+                    >
+                      <span>{copy.affiliate.submit}</span>
+                      <ArrowRight size={15} weight="bold" aria-hidden="true" />
+                    </button>
+                  </MagneticButton>
                 </form>
               )}
             </div>
-          )}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
+/**
+ * Field Journal Page: Editorial Magazine Front-Page
+ * 1-line Masthead -> Large 12-Col Horizontal Featured Lead Story -> 2-Col Sub Stories
+ */
 export function FieldJournalSection() {
   const { lang } = useStore();
   const copy = getCopy(lang);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const backdropPressRef = useRef(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const [leadArticle, ...secondaryArticles] = copy.journal.articles;
 
   const selectedArticle =
     copy.journal.articles.find((article) => article.id === selectedId) ?? null;
@@ -775,70 +747,126 @@ export function FieldJournalSection() {
   };
 
   return (
-    <section
-      id="journal"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-28"
-    >
+    <section id="journal" className="bg-[var(--bg-canvas)] pt-6 pb-14 sm:pt-8 sm:pb-16">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]">
-            {copy.journal.heading}
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-            {copy.journal.sub}
-          </p>
+        {/* Compact Magazine Masthead */}
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
+          <SplitHeading
+            as="h1"
+            immediate
+            text={copy.journal.heading}
+            className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
+          />
+          <span className="font-mono-tech text-xs text-[var(--ink-muted)]">
+            {lang === 'en'
+              ? `0${copy.journal.articles.length} Field Dispatches`
+              : `共 0${copy.journal.articles.length} 篇实测手记`}
+          </span>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {copy.journal.articles.map((article, idx) => (
-            <SpotlightCard
-              key={article.id}
-              as="article"
-              delay={idx * 0.08}
-              className="group flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none"
-            >
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[#12151B]">
+        {/* Featured Lead Story (Full-Width Horizontal Editorial Hero) */}
+        {leadArticle && (
+          <SpotlightCard
+            as="article"
+            delay={0}
+            className="group mt-6 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_6px_24px_rgba(15,23,42,0.06)] dark:shadow-none"
+          >
+            <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12">
+              <div className="aspect-[16/10] overflow-hidden bg-[#12151B] lg:col-span-7 lg:aspect-auto lg:min-h-[340px]">
                 <img
-                  src={article.image}
-                  alt={article.title}
-                  loading="lazy"
+                  src={leadArticle.image}
+                  alt={leadArticle.title}
                   width={1200}
                   height={750}
                   className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
               </div>
 
-              <div className="relative z-20 flex flex-1 flex-col justify-between gap-5 border-t border-[var(--border-hairline)] p-6">
+              <div className="flex flex-col justify-between gap-5 p-6 sm:p-8 lg:col-span-5">
                 <div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tech text-xs text-[var(--ink-muted)]">
-                    <span className="font-semibold text-[var(--accent)]">{article.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{article.date}</span>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-tech text-xs text-[var(--ink-muted)]">
+                    <span className="rounded bg-[#FF5500]/12 px-2 py-0.5 font-semibold text-[#FF5500]">
+                      {leadArticle.category}
+                    </span>
+                    <span>{leadArticle.date}</span>
                     <span aria-hidden="true">·</span>
                     <span className="inline-flex items-center gap-1">
                       <Clock size={12} weight="bold" aria-hidden="true" />
-                      {article.readTime}
+                      {leadArticle.readTime}
                     </span>
                   </div>
 
-                  <h3 className="mt-3 font-display text-xl font-semibold leading-snug text-[var(--ink-primary)]">
+                  <h2 className="mt-4 font-display text-2xl font-bold leading-snug text-[var(--ink-primary)] sm:text-[1.75rem]">
+                    {leadArticle.title}
+                  </h2>
+
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                    {leadArticle.excerpt}
+                  </p>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => openArticle(leadArticle.id)}
+                    className="btn-tactile inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#FF5500] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+                  >
+                    <BookOpen size={16} weight="bold" aria-hidden="true" />
+                    <span>{copy.journal.readMore}</span>
+                    <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </SpotlightCard>
+        )}
+
+        {/* Secondary Stories (2-Column Editorial Grid) */}
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {secondaryArticles.map((article, idx) => (
+            <SpotlightCard
+              key={article.id}
+              as="article"
+              delay={(idx + 1) * 0.06}
+              className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none sm:flex-row"
+            >
+              <div className="aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#12151B] sm:aspect-auto sm:w-44 md:w-48">
+                <img
+                  src={article.image}
+                  alt={article.title}
+                  loading="lazy"
+                  width={900}
+                  height={700}
+                  className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                />
+              </div>
+
+              <div className="relative z-20 flex flex-1 flex-col justify-between gap-4 p-5">
+                <div>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-tech text-[11px] text-[var(--ink-muted)]">
+                    <span className="font-semibold text-[var(--accent)]">{article.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{article.readTime}</span>
+                  </div>
+
+                  <h3 className="mt-2 font-display text-lg font-bold leading-snug text-[var(--ink-primary)]">
                     {article.title}
                   </h3>
 
-                  <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
                     {article.excerpt}
                   </p>
                 </div>
 
-                <div className="border-t border-[var(--border-hairline)] pt-4">
+                <div>
                   <button
                     type="button"
                     onClick={() => openArticle(article.id)}
-                    className="btn-tactile inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)]"
+                    className="btn-tactile inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)]"
                   >
-                    <BookOpen size={16} weight="bold" className="text-[var(--accent)]" aria-hidden="true" />
+                    <BookOpen size={15} weight="bold" className="text-[var(--accent)]" aria-hidden="true" />
                     <span>{copy.journal.readMore}</span>
-                    <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                    <ArrowRight size={13} weight="bold" aria-hidden="true" />
                   </button>
                 </div>
               </div>

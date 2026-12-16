@@ -81,24 +81,27 @@ export function EngineeringShowcase() {
     <section
       id="engineering"
       ref={sectionRef}
-      className="relative border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
+      className="relative bg-[var(--bg-canvas)] pt-6 pb-10 sm:pt-8 sm:pb-12"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="max-w-2xl">
-          <p className="font-mono-tech text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
-            {copy.engineering.eyebrow}
-          </p>
-          <SplitHeading
-            as="h2"
-            text={copy.engineering.heading}
-            className="mt-4 font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]"
-          />
-          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-mono-tech text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
+              {copy.engineering.eyebrow}
+            </p>
+            <SplitHeading
+              as="h2"
+              immediate
+              text={copy.engineering.heading}
+              className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
+            />
+          </div>
+          <p className="max-w-md text-sm text-[var(--ink-secondary)]">
             {copy.engineering.sub}
           </p>
         </div>
 
-        <div className="mt-12 space-y-6 lg:mt-16 lg:space-y-0">
+        <div className="mt-6 space-y-5 lg:mt-6 lg:space-y-0">
           {ENGINEERING_PILLARS.map((pillar, idx) => {
             const isLast = idx === ENGINEERING_PILLARS.length - 1;
             return (
@@ -106,7 +109,7 @@ export function EngineeringShowcase() {
                 key={pillar.id}
                 style={{ zIndex: idx + 1 }}
                 className={`eng-stack-card relative ${
-                  isLast ? 'lg:pt-28 lg:pb-8' : 'lg:min-h-[82dvh] lg:pt-28 lg:pb-12'
+                  isLast ? 'lg:pt-20 lg:pb-6' : 'lg:min-h-[72dvh] lg:pt-20 lg:pb-8'
                 }`}
               >
                 <article className="eng-panel-inner overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_8px_28px_rgba(15,23,42,0.07)] dark:shadow-none will-change-transform">

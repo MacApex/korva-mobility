@@ -37,44 +37,46 @@ export function AccessoriesGrid() {
   return (
     <section
       id="accessories"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-10 lg:py-12"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
-            {copy.accessories.heading}
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-            {copy.accessories.sub}
-          </p>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+              {copy.accessories.heading}
+            </h2>
+            <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
+              {copy.accessories.sub}
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label={lang === 'en' ? 'Filter accessories by category' : '按类别筛选配件'}
+            className="flex flex-wrap gap-2 shrink-0"
+          >
+            {CATEGORY_KEYS.map((key) => {
+              const isActive = activeCategory === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveCategory(key)}
+                  aria-pressed={isActive}
+                  className={`btn-tactile cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-semibold ${
+                    isActive
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {copy.accessories[key]}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div
-          role="group"
-          aria-label={lang === 'en' ? 'Filter accessories by category' : '按类别筛选配件'}
-          className="mt-10 flex flex-wrap gap-2.5"
-        >
-          {CATEGORY_KEYS.map((key) => {
-            const isActive = activeCategory === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setActiveCategory(key)}
-                aria-pressed={isActive}
-                className={`btn-tactile cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium ${
-                  isActive
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
-                    : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                {copy.accessories[key]}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((item, idx) => {
             const isJustAdded = justAddedId === item.id;
             return (

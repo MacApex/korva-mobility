@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
+  CaretDown,
   CaretLeft,
   CaretRight,
+  Check,
   Globe,
   List,
+  MagnifyingGlass,
   Moon,
   ShoppingBag,
   Sun,
   Tag,
+  User,
   X,
 } from '@phosphor-icons/react';
 import {
@@ -17,23 +21,41 @@ import {
   useStore,
   type PageRoute,
 } from '../context/StoreContext';
+import { CURRENCY_OPTIONS, type Currency } from '../data/catalog';
 import { getCopy } from '../data/i18n';
 import { BrandMark } from './BrandMark';
 import { ScrollProgressRail } from './MotionPrimitives';
 
 export function Navbar() {
-  const { lang, toggleLang, theme, toggleTheme, route, navigate, totalCount, openCart } =
-    useStore();
+  const {
+    lang,
+    toggleLang,
+    theme,
+    toggleTheme,
+    currency,
+    setCurrency,
+    user,
+    route,
+    navigate,
+    totalCount,
+    openCart,
+    openSearch,
+    openAccount,
+  } = useStore();
   const copy = getCopy(lang);
   const prefersReducedMotion = useReducedMotion();
   const slides = copy.promoBar.slides;
 
   const [promoIndex, setPromoIndex] = useState(0);
+  const [currencyMenuOpen, setCurrencyMenuOpen] = useState(false);
+  const currencyMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileDialogRef = useRef<HTMLDialogElement | null>(null);
   const backdropPressRef = useRef(false);
 
   const activeSlide = slides[promoIndex % slides.length];
   const activeSlideRoute = parseHashRoute(activeSlide.href);
+  const activeCurrency =
+    CURRENCY_OPTIONS.find((item) => item.code === currency) ?? CURRENCY_OPTIONS[0];
 
   const navLinks: { route: PageRoute; label: string }[] = [
     { route: 'home', label: copy.nav.home },
@@ -46,13 +68,34 @@ export function Navbar() {
     { route: 'support', label: copy.nav.support },
   ];
 
-  // Close mobile nav dialog if route changes externally (e.g., browser Back/Forward)
   useEffect(() => {
     const dialog = mobileDialogRef.current;
     if (dialog && dialog.open) {
       dialog.close();
     }
+    setCurrencyMenuOpen(false);
   }, [route]);
+
+  useEffect(() => {
+    if (!currencyMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        currencyMenuRef.current &&
+        !currencyMenuRef.current.contains(event.target as Node)
+      ) {
+        setCurrencyMenuOpen(false);
+      }
+    };
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setCurrencyMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [currencyMenuOpen]);
 
   const prevSlide = () => {
     setPromoIndex((prev) => (prev - 1 + slides.length) % slides.length);
@@ -88,6 +131,11 @@ export function Navbar() {
     navigate(target);
   };
 
+  const handleSelectCurrency = (code: Currency) => {
+    setCurrency(code);
+    setCurrencyMenuOpen(false);
+  };
+
   const handleMobileBackdropDown = (e: React.PointerEvent<HTMLDialogElement>) => {
     if ('closedBy' in HTMLDialogElement.prototype) return;
     backdropPressRef.current = e.target === mobileDialogRef.current;
@@ -103,42 +151,122 @@ export function Navbar() {
 
   return (
     <>
-      {/* Top Promo Announcement Strip (36px) */}
-      <div className="w-full h-9 bg-[#111318] dark:bg-[#161A22] text-[#F2F4F7] border-b border-white/[0.08]">
-        <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 xl:px-8 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={prevSlide}
-            aria-label={copy.promoBar.prev}
-            className="inline-flex items-center justify-center w-6 h-6 rounded text-[#A6B0BE] hover:text-white transition-colors cursor-pointer shrink-0"
-          >
-            <CaretLeft size={14} weight="bold" aria-hidden="true" />
-          </button>
+      {/* Top 36px Utility & Promo Strip (Promo + Country/Currency + EN/中文) */}
+      <div className="relative z-50 w-full h-9 bg-[#111318] dark:bg-[#161A22] text-[#F2F4F7] border-b border-white/[0.08]">
+        <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 xl:px-8 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={prevSlide}
+              aria-label={copy.promoBar.prev}
+              className="inline-flex items-center justify-center w-6 h-6 rounded text-[#A6B0BE] hover:text-white transition-colors cursor-pointer shrink-0"
+            >
+              <CaretLeft size={13} weight="bold" aria-hidden="true" />
+            </button>
 
-          <a
-            href={routeToHash(activeSlideRoute)}
-            onClick={(e) => handleRouteClick(e, activeSlideRoute)}
-            className="min-w-0 flex-1 flex items-center justify-center gap-2 text-xs font-medium text-[#F2F4F7] hover:text-[#FF5500] transition-colors"
-          >
-            <Tag size={13} weight="fill" className="text-[#FF5500] shrink-0 hidden sm:inline" aria-hidden="true" />
-            <span className="truncate">{activeSlide.text}</span>
-            <span className="hidden md:inline-flex shrink-0 font-mono-tech text-[11px] font-semibold text-[#FF6A1A] underline underline-offset-2">
-              {activeSlide.cta}
-            </span>
-          </a>
+            <a
+              href={routeToHash(activeSlideRoute)}
+              onClick={(e) => handleRouteClick(e, activeSlideRoute)}
+              className="min-w-0 flex-1 flex items-center justify-center md:justify-start gap-2 text-xs font-medium text-[#F2F4F7] hover:text-[#FF5500] transition-colors"
+            >
+              <Tag size={13} weight="fill" className="text-[#FF5500] shrink-0 hidden sm:inline" aria-hidden="true" />
+              <span className="truncate">{activeSlide.text}</span>
+              <span className="hidden lg:inline-flex shrink-0 font-mono-tech text-[11px] font-semibold text-[#FF6A1A] underline underline-offset-2">
+                {activeSlide.cta}
+              </span>
+            </a>
 
-          <button
-            type="button"
-            onClick={nextSlide}
-            aria-label={copy.promoBar.next}
-            className="inline-flex items-center justify-center w-6 h-6 rounded text-[#A6B0BE] hover:text-white transition-colors cursor-pointer shrink-0"
-          >
-            <CaretRight size={14} weight="bold" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              aria-label={copy.promoBar.next}
+              className="inline-flex items-center justify-center w-6 h-6 rounded text-[#A6B0BE] hover:text-white transition-colors cursor-pointer shrink-0"
+            >
+              <CaretRight size={13} weight="bold" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Country/Currency + Language Controls in Top Utility Bar (Desktop) */}
+          <div className="hidden md:flex items-center gap-2 shrink-0 border-l border-white/15 pl-3">
+            <div ref={currencyMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setCurrencyMenuOpen((prev) => !prev)}
+                aria-expanded={currencyMenuOpen}
+                aria-haspopup="listbox"
+                aria-label={lang === 'en' ? 'Select country and currency' : '选择国家与货币'}
+                className="inline-flex items-center gap-1.5 rounded px-2 py-1 font-mono-tech text-[11px] font-semibold text-[#F2F4F7] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span className="text-[#FF6A1A]">{activeCurrency.countryCode}</span>
+                <span>
+                  {activeCurrency.code} {activeCurrency.symbol}
+                </span>
+                <CaretDown
+                  size={11}
+                  weight="bold"
+                  className={`text-[#A6B0BE] transition-transform ${currencyMenuOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {currencyMenuOpen && (
+                <div
+                  role="listbox"
+                  aria-label={lang === 'en' ? 'Country and currency options' : '国家与货币选项'}
+                  className="absolute right-0 top-[calc(100%+6px)] z-50 w-56 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 text-[var(--ink-primary)] shadow-2xl"
+                >
+                  {CURRENCY_OPTIONS.map((opt) => {
+                    const isSelected = opt.code === currency;
+                    return (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => handleSelectCurrency(opt.code)}
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs transition-colors ${
+                          isSelected
+                            ? 'bg-[#FF5500]/12 font-semibold text-[#FF5500]'
+                            : 'text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="font-mono-tech text-[11px] text-[var(--ink-muted)] w-5">
+                            {opt.countryCode}
+                          </span>
+                          <span>{opt.country[lang]}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-mono-tech text-[11px]">
+                          <span>
+                            {opt.code} {opt.symbol}
+                          </span>
+                          {isSelected && <Check size={12} weight="bold" aria-hidden="true" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label={lang === 'en' ? 'Switch language to Chinese' : '切换语言为英文'}
+              className="inline-flex items-center gap-1 rounded px-2 py-1 font-mono-tech text-[11px] text-[#A6B0BE] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Globe size={13} weight="bold" className="text-[#FF6A1A]" aria-hidden="true" />
+              <span className={lang === 'en' ? 'text-white font-bold' : ''}>EN</span>
+              <span className="text-white/30">/</span>
+              <span className={lang === 'zh' ? 'text-white font-bold' : ''}>中文</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Main 68px Sticky Header with Active Route Indicator & ScrollProgressRail */}
+      {/* Main 68px Sticky Header with Search, Account, Theme & Cart */}
       <header className="sticky top-0 z-40 h-[68px] w-full bg-[var(--header-glass)] backdrop-blur-md border-b border-[var(--border-hairline)]">
         <div className="max-w-7xl mx-auto h-full px-3.5 sm:px-6 xl:px-8 flex items-center justify-between gap-2 lg:gap-4">
           <a
@@ -147,7 +275,7 @@ export function Navbar() {
             aria-label="KORVA Home"
             className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-[#FF5500] rounded-sm"
           >
-            <BrandMark variant="lockup" className="h-[19px] sm:h-[24px] w-auto" />
+            <BrandMark variant="lockup" className="h-[19px] sm:h-[23px] w-auto" />
           </a>
 
           <nav
@@ -189,6 +317,52 @@ export function Navbar() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
+              onClick={openSearch}
+              aria-label={lang === 'en' ? 'Search store (Cmd+K)' : '全站搜索 (Cmd+K)'}
+              title={lang === 'en' ? 'Search (⌘K)' : '搜索 (⌘K)'}
+              className="btn-tactile inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--ink-primary)] cursor-pointer shrink-0"
+            >
+              <MagnifyingGlass size={16} weight="bold" aria-hidden="true" />
+              <span className="hidden xl:inline font-mono-tech text-[11px] text-[var(--ink-muted)]">
+                ⌘K
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={openAccount}
+              aria-label={
+                user
+                  ? `${lang === 'en' ? 'Account' : '会员账号'}: ${user.name}`
+                  : lang === 'en'
+                    ? 'Create account or sign in'
+                    : '注册或登录账号'
+              }
+              title={
+                user
+                  ? user.name
+                  : lang === 'en'
+                    ? 'Account / Sign In'
+                    : '账号 / 登录'
+              }
+              className="btn-tactile relative inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--ink-primary)] cursor-pointer shrink-0"
+            >
+              {user ? (
+                <>
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FF5500] font-mono-tech text-[10px] font-bold text-white">
+                    {user.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="hidden xl:inline max-w-[72px] truncate text-xs font-semibold">
+                    {user.name.split(' ')[0]}
+                  </span>
+                </>
+              ) : (
+                <User size={16} weight="bold" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={toggleTheme}
               aria-label={theme === 'light' ? copy.nav.themeToDark : copy.nav.themeToLight}
               title={theme === 'light' ? copy.nav.themeToDark : copy.nav.themeToLight}
@@ -203,33 +377,11 @@ export function Navbar() {
 
             <button
               type="button"
-              onClick={toggleLang}
-              aria-label={lang === 'en' ? 'Switch language to Chinese' : '切换语言为英文'}
-              className="btn-tactile inline-flex items-center gap-1.5 h-9 px-2 sm:px-2.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-xs font-mono-tech text-[var(--ink-secondary)] cursor-pointer whitespace-nowrap"
-            >
-              <Globe
-                size={15}
-                weight="bold"
-                className="text-[#FF5500] shrink-0 hidden sm:inline"
-                aria-hidden="true"
-              />
-              <span className={lang === 'en' ? 'text-[var(--ink-primary)] font-bold' : 'text-[var(--ink-muted)]'}>
-                EN
-              </span>
-              <span className="text-[var(--border-strong)]">/</span>
-              <span className={lang === 'zh' ? 'text-[var(--ink-primary)] font-bold' : 'text-[var(--ink-muted)]'}>
-                中文
-              </span>
-            </button>
-
-            <button
-              type="button"
               onClick={openCart}
               aria-label={`${copy.nav.cart} (${totalCount})`}
-              className="btn-tactile inline-flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-sm font-bold text-[var(--ink-primary)] cursor-pointer whitespace-nowrap"
+              className="btn-tactile inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-sm font-bold text-[var(--ink-primary)] cursor-pointer whitespace-nowrap"
             >
               <ShoppingBag size={17} weight="bold" className="text-[var(--ink-primary)] shrink-0" aria-hidden="true" />
-              <span className="hidden xl:inline">{copy.nav.cart}</span>
               <span
                 className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md font-mono-tech text-[11px] font-semibold tabular-nums transition-colors ${
                   totalCount > 0
@@ -255,6 +407,7 @@ export function Navbar() {
         <ScrollProgressRail />
       </header>
 
+      {/* Mobile Navigation Drawer */}
       <dialog
         ref={mobileDialogRef}
         className="mobile-nav-dialog"
@@ -264,7 +417,7 @@ export function Navbar() {
         onPointerUp={handleMobileBackdropUp}
       >
         <div className="flex flex-col h-full w-full px-6 py-5 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-          <div className="flex items-center justify-between pb-5 border-b border-[var(--border-hairline)]">
+          <div className="flex items-center justify-between pb-4 border-b border-[var(--border-hairline)]">
             <a
               href="#/"
               onClick={(e) => handleRouteClick(e, 'home', true)}
@@ -285,7 +438,7 @@ export function Navbar() {
             </button>
           </div>
 
-          <nav aria-label="Mobile navigation" className="flex-1 overflow-y-auto py-4">
+          <nav aria-label="Mobile navigation" className="flex-1 overflow-y-auto py-3">
             {navLinks.map((link, idx) => {
               const isActive = route === link.route;
               return (
@@ -294,7 +447,7 @@ export function Navbar() {
                   href={routeToHash(link.route)}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={(e) => handleRouteClick(e, link.route, true)}
-                  className={`flex items-baseline justify-between py-3 border-b border-[var(--border-hairline)] text-xl font-display font-bold transition-colors ${
+                  className={`flex items-baseline justify-between py-2.5 border-b border-[var(--border-hairline)] text-lg font-display font-bold transition-colors ${
                     isActive
                       ? 'text-[#FF5500]'
                       : 'text-[var(--ink-primary)] hover:text-[#FF5500]'
@@ -312,33 +465,59 @@ export function Navbar() {
                 </a>
               );
             })}
+
+            {/* Mobile Country & Currency Switcher */}
+            <div className="mt-4">
+              <p className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
+                {lang === 'en' ? 'Country & Currency' : '国家与货币'}
+              </p>
+              <div className="mt-2 grid grid-cols-3 gap-1.5">
+                {CURRENCY_OPTIONS.map((opt) => {
+                  const isSelected = opt.code === currency;
+                  return (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      onClick={() => setCurrency(opt.code)}
+                      className={`cursor-pointer rounded-lg border px-2 py-2 font-mono-tech text-xs font-semibold transition-colors ${
+                        isSelected
+                          ? 'border-[#FF5500] bg-[#FF5500]/12 text-[#FF5500]'
+                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]'
+                      }`}
+                    >
+                      {opt.countryCode} · {opt.symbol}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </nav>
 
-          <div className="pt-4 border-t border-[var(--border-hairline)] grid grid-cols-2 gap-2.5">
+          <div className="pt-4 border-t border-[var(--border-hairline)] grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={toggleTheme}
-              className="btn-tactile inline-flex items-center justify-center gap-2 h-11 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-sm font-semibold text-[var(--ink-primary)] cursor-pointer"
+              onClick={() => {
+                closeMobileNav();
+                openAccount();
+              }}
+              className="btn-tactile inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--ink-primary)] cursor-pointer"
             >
-              {theme === 'light' ? (
-                <>
-                  <Moon size={16} weight="bold" aria-hidden="true" />
-                  <span>{lang === 'en' ? 'Dark Mode' : '深色模式'}</span>
-                </>
-              ) : (
-                <>
-                  <Sun size={16} weight="bold" className="text-[#FF5500]" aria-hidden="true" />
-                  <span>{lang === 'en' ? 'Light Mode' : '浅色模式'}</span>
-                </>
-              )}
+              <User size={15} weight="bold" className="text-[#FF5500]" aria-hidden="true" />
+              <span>
+                {user
+                  ? user.name.split(' ')[0]
+                  : lang === 'en'
+                    ? 'Account'
+                    : '注册 / 登录'}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={toggleLang}
-              className="btn-tactile inline-flex items-center justify-center gap-2 h-11 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-sm font-mono-tech font-semibold text-[var(--ink-primary)] cursor-pointer"
+              className="btn-tactile inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-mono-tech font-semibold text-[var(--ink-primary)] cursor-pointer"
             >
-              <Globe size={16} className="text-[#FF5500]" aria-hidden="true" />
+              <Globe size={15} className="text-[#FF5500]" aria-hidden="true" />
               <span>{lang === 'en' ? '切换中文' : 'Switch EN'}</span>
             </button>
 
@@ -348,9 +527,9 @@ export function Navbar() {
                 closeMobileNav();
                 openCart();
               }}
-              className="btn-tactile col-span-2 inline-flex items-center justify-center gap-2 h-11 rounded-lg bg-[#FF5500] hover:bg-[var(--accent-hover)] text-sm font-semibold text-white cursor-pointer"
+              className="btn-tactile col-span-2 inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-[#FF5500] hover:bg-[var(--accent-hover)] text-sm font-semibold text-white cursor-pointer"
             >
-              <ShoppingBag size={17} weight="bold" aria-hidden="true" />
+              <ShoppingBag size={16} weight="bold" aria-hidden="true" />
               <span>
                 {copy.nav.cart} ({totalCount})
               </span>

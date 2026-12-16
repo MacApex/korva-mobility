@@ -17,21 +17,21 @@ export function CockpitInspector() {
   return (
     <section
       id="cockpit"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-10 lg:py-12"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="max-w-2xl">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
           <SplitHeading
             as="h2"
             text={copy.cockpit.heading}
-            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]"
+            className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
           />
-          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+          <p className="max-w-md text-sm text-[var(--ink-secondary)]">
             {copy.cockpit.sub}
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <div className="mt-6 grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="relative overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#0D0F13] shadow-[0_6px_24px_rgba(15,23,42,0.08)] dark:shadow-none">
               <div className="relative aspect-[16/10] w-full">

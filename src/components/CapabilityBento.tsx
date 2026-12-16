@@ -13,22 +13,22 @@ export function CapabilityBento() {
     <section
       id="capabilities"
       aria-labelledby="capabilities-heading"
-      className="py-24 sm:py-32 px-5 sm:px-8 bg-[var(--bg-canvas)] border-t border-[var(--border-hairline)]"
+      className="py-12 sm:py-14 px-5 sm:px-8 bg-[var(--bg-canvas)] border-t border-[var(--border-hairline)]"
     >
       <div className="max-w-7xl mx-auto">
-        <div className="max-w-2xl">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
           <SplitHeading
             as="h2"
             id="capabilities-heading"
             text={copy.bento.heading}
-            className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-[var(--ink-primary)]"
+            className="text-2xl sm:text-4xl font-bold tracking-tight leading-[1.1] text-[var(--ink-primary)]"
           />
-          <p className="mt-4 text-base sm:text-lg leading-relaxed text-[var(--ink-secondary)]">
+          <p className="max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
             {copy.bento.sub}
           </p>
         </div>
 
-        <div className="mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-12 gap-5">
+        <div className="mt-7 grid grid-cols-1 md:grid-cols-12 gap-5">
           {/* Top-left 7-col: Macro photography (3000W Dual-Axle Peak Output) */}
           <SpotlightCard
             as="article"

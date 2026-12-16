@@ -73,26 +73,28 @@ export function ScenariosAndTerrain() {
   return (
     <section
       id="scenarios"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-10 lg:py-12"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="max-w-2xl">
-          <p className="font-mono-tech text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
-            {copy.scenarios.eyebrow}
-          </p>
-          <SplitHeading
-            as="h2"
-            text={copy.scenarios.heading}
-            className="mt-4 font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]"
-          />
-          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-mono-tech text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
+              {copy.scenarios.eyebrow}
+            </p>
+            <SplitHeading
+              as="h2"
+              text={copy.scenarios.heading}
+              className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl"
+            />
+          </div>
+          <p className="max-w-md text-sm text-[var(--ink-secondary)]">
             {copy.scenarios.sub}
           </p>
         </div>
 
         <div
           ref={frameRef}
-          className="mt-12 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_6px_24px_rgba(15,23,42,0.06)] dark:shadow-none"
+          className="mt-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_6px_24px_rgba(15,23,42,0.06)] dark:shadow-none"
         >
           <div className="relative aspect-video w-full overflow-hidden bg-[#0B0D10]">
             {!videoFailed ? (

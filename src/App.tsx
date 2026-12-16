@@ -1,10 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useStore, type PageRoute } from './context/StoreContext';
-import type { Lang } from './data/catalog';
+import { useStore } from './context/StoreContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import {
-  PageBanner,
   HomeDirectoryGrid,
   PromoOfferBanner,
   BrandStorySection,
@@ -20,112 +18,51 @@ import { AccessoriesGrid } from './components/AccessoriesGrid';
 import { ReviewsAndSafety } from './components/ReviewsAndSafety';
 import { SupportSection, SiteFooter } from './components/SupportAndFooter';
 import { CartDrawer } from './components/CartDrawer';
+import { SearchModal } from './components/SearchModal';
+import { AccountModal } from './components/AccountModal';
 
-type SubRoute = Exclude<PageRoute, 'home'>;
+function EngineeringTelemetryStrip() {
+  const { lang } = useStore();
+  const specs =
+    lang === 'en'
+      ? [
+          { k: '3000W', v: 'Dual-Axle Peak' },
+          { k: '16-Spring', v: 'Full Suspension' },
+          { k: '26.5°', v: 'Max Grade' },
+          { k: 'IPX5', v: 'Sealed Chassis' },
+        ]
+      : [
+          { k: '3000W', v: '双驱峰值输出' },
+          { k: '16 弹簧', v: '四轮全避震' },
+          { k: '26.5°', v: '满载爬坡角' },
+          { k: 'IPX5', v: '全天候密封' },
+        ];
 
-const SUBPAGE_META: Record<
-  SubRoute,
-  Record<Lang, { pageLabel: string; title: string; subtitle: string }>
-> = {
-  shop: {
-    en: {
-      pageLabel: 'Shop',
-      title: 'Configure Your KORVA Chassis.',
-      subtitle:
-        'Compare all four electric riding wagons, swap cargo colorways, and pair modular camp and towing accessories.',
-    },
-    zh: {
-      pageLabel: '选购装备',
-      title: '定制你的 KORVA 电动底盘。',
-      subtitle:
-        '横向对比全系四款电动可骑行装备，自由切换车厢配色并搭配模块化露营与拖挂配件。',
-    },
-  },
-  offers: {
-    en: {
-      pageLabel: 'Offers',
-      title: 'Launch Season Bundles & Direct Savings.',
-      subtitle:
-        'Claim limited-time factory direct launch savings, complimentary modular storage gear, and regional warehouse free shipping.',
-    },
-    zh: {
-      pageLabel: '限时礼遇',
-      title: '首发季套装直降与原厂赠礼。',
-      subtitle:
-        '领取首发直降优惠码、免费模块化战术侧袋与五大海外仓免运费直发权益。',
-    },
-  },
-  engineering: {
-    en: {
-      pageLabel: 'Engineering',
-      title: 'Off-Road Mechanical Architecture.',
-      subtitle:
-        'Inspect our CNC 6061 aluminum scissor chassis, 16-spring coil suspension, interactive handlebar cockpit, and real-world terrain envelope.',
-    },
-    zh: {
-      pageLabel: '工程架构',
-      title: '越野级机械工程与底盘拆解。',
-      subtitle:
-        '深入检视 CNC 6061 航空铝剪式车架、16 弹簧独立避震、智能车把驾驶舱与全地形通过能力。',
-    },
-  },
-  affiliate: {
-    en: {
-      pageLabel: 'Affiliate',
-      title: 'Creator, Outfitter & Fleet Partnerships.',
-      subtitle:
-        'Earn 10% commission on every KORVA referral and request dedicated review units for outdoor channels and expedition guides.',
-    },
-    zh: {
-      pageLabel: '合作伙伴',
-      title: '户外创作者与全球经销伙伴计划。',
-      subtitle:
-        '每笔 KORVA 推荐订单享 10% 阶梯佣金，优质户外测评频道可申请官方实测样机。',
-    },
-  },
-  journal: {
-    en: {
-      pageLabel: 'Journal',
-      title: 'Field Dispatch & Engineering Notes.',
-      subtitle:
-        'Long-term load testing logs, trail range guides, and setup breakdowns from real expeditions.',
-    },
-    zh: {
-      pageLabel: '户外日志',
-      title: '实测报告与工程手记。',
-      subtitle:
-        '来自真实松林露营、海岸矶钓与满载长坡实测的深度装备手记与续航指南。',
-    },
-  },
-  about: {
-    en: {
-      pageLabel: 'About',
-      title: 'Built So Every Load Feels Lighter.',
-      subtitle:
-        'Why we engineered an electric riding chassis from the ground up, backed by five regional fulfillment hubs and independent global safety certifications.',
-    },
-    zh: {
-      pageLabel: '关于 KORVA',
-      title: '为减负而生，把体力留给风景。',
-      subtitle:
-        '了解我们为何从零构建工业级电动可骑行装备，以及覆盖全球五大海外仓与权威安全认证的交付体系。',
-    },
-  },
-  support: {
-    en: {
-      pageLabel: 'Support',
-      title: 'Direct Engineering Support & Manuals.',
-      subtitle:
-        'Find straight answers on climbing grade, LiFePO4 charging, regional delivery, official PDF manuals, or message our specialists directly.',
-    },
-    zh: {
-      pageLabel: '支持与答疑',
-      title: '官方工程支持与用户手册。',
-      subtitle:
-        '快速查阅爬坡、电池快充与海外仓时效解答、下载官方 PDF 说明书，或直接联系产品专员。',
-    },
-  },
-};
+  return (
+    <div className="border-b border-white/10 bg-[#0D1015] text-white">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-5 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+        <div>
+          <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+            {lang === 'en' ? 'KORVA Mechanical Architecture' : 'KORVA 机械工程与驾驶舱架构'}
+          </h1>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {specs.map((item) => (
+            <div
+              key={item.k}
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2"
+            >
+              <p className="font-mono-tech text-sm font-bold text-[#FF6A1A] tabular-nums">
+                {item.k}
+              </p>
+              <p className="text-[11px] text-[#A6B0BE]">{item.v}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function App() {
   const { lang, route } = useStore();
@@ -145,7 +82,6 @@ export function App() {
       case 'shop':
         return (
           <>
-            <PageBanner {...SUBPAGE_META.shop[lang]} />
             <LineupConfigurator />
             <AccessoriesGrid />
           </>
@@ -153,7 +89,6 @@ export function App() {
       case 'offers':
         return (
           <>
-            <PageBanner {...SUBPAGE_META.offers[lang]} />
             <PromoOfferBanner />
             <AccessoriesGrid />
           </>
@@ -161,42 +96,25 @@ export function App() {
       case 'engineering':
         return (
           <>
-            <PageBanner {...SUBPAGE_META.engineering[lang]} />
+            <EngineeringTelemetryStrip />
             <EngineeringShowcase />
             <CockpitInspector />
             <ScenariosAndTerrain />
           </>
         );
       case 'affiliate':
-        return (
-          <>
-            <PageBanner {...SUBPAGE_META.affiliate[lang]} />
-            <AffiliateProgramSection />
-          </>
-        );
+        return <AffiliateProgramSection />;
       case 'journal':
-        return (
-          <>
-            <PageBanner {...SUBPAGE_META.journal[lang]} />
-            <FieldJournalSection />
-          </>
-        );
+        return <FieldJournalSection />;
       case 'about':
         return (
           <>
-            <PageBanner {...SUBPAGE_META.about[lang]} />
             <BrandStorySection />
             <ReviewsAndSafety />
           </>
         );
       case 'support':
-        return (
-          <>
-            <PageBanner {...SUBPAGE_META.support[lang]} />
-            <SupportSection />
-            <ReviewsAndSafety />
-          </>
-        );
+        return <SupportSection />;
     }
   };
 
@@ -218,13 +136,13 @@ export function App() {
         <AnimatePresence mode="wait">
           <motion.div
             key={route}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
             transition={
               prefersReducedMotion
                 ? { duration: 0 }
-                : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+                : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
             }
           >
             {renderPage()}
@@ -234,6 +152,8 @@ export function App() {
 
       <SiteFooter />
       <CartDrawer />
+      <SearchModal />
+      <AccountModal />
     </div>
   );
 }

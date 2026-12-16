@@ -17,7 +17,6 @@ import {
   PRODUCT_MODELS,
   formatPrice,
   type ColorwayId,
-  type ModelId,
   type ProductModel,
 } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
@@ -44,11 +43,16 @@ const SPEC_KEYS: (keyof ProductModel['fullSpecs'])[] = [
 ];
 
 export function LineupConfigurator() {
-  const { lang, currency, addItem } = useStore();
+  const {
+    lang,
+    currency,
+    addItem,
+    selectedModelId: activeModelId,
+    setSelectedModelId: setActiveModelId,
+  } = useStore();
   const copy = getCopy(lang);
   const prefersReducedMotion = useReducedMotion();
 
-  const [activeModelId, setActiveModelId] = useState<ModelId>('gt3-4wd');
   const [activeColorId, setActiveColorId] = useState<ColorwayId>('black');
   const [activeAngleIdx, setActiveAngleIdx] = useState(0);
   const [isZooming, setIsZooming] = useState(false);
@@ -192,76 +196,78 @@ export function LineupConfigurator() {
     <section
       id="models"
       aria-labelledby="models-heading"
-      className="py-24 sm:py-32 px-5 sm:px-8 bg-[var(--bg-canvas)] border-t border-[var(--border-hairline)]"
+      className="pt-5 pb-10 sm:pt-7 sm:pb-12 px-5 sm:px-8 bg-[var(--bg-canvas)]"
     >
       <div className="max-w-7xl mx-auto">
-        <div className="max-w-2xl">
+        {/* Compact Single-Row Store Header: Heading + Model Tabs side-by-side */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <SplitHeading
-            as="h2"
+            as="h1"
+            immediate
             id="models-heading"
             text={copy.configurator.heading}
-            className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-[var(--ink-primary)]"
+            className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-[var(--ink-primary)]"
           />
-        </div>
 
-        {/* Model Selector Tabs */}
-        <div
-          role="tablist"
-          aria-label="KORVA Models"
-          className="mt-8 inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] surface-card"
-        >
-          {PRODUCT_MODELS.map((model) => {
-            const isSelected = model.id === activeModel.id;
-            return (
-              <button
-                key={model.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={`panel-${model.id}`}
-                onClick={() => handleSelectModel(model)}
-                className={`relative px-4 sm:px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  isSelected
-                    ? 'text-white'
-                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                {isSelected && (
-                  <motion.span
-                    layoutId="activeModelTabPill"
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 420, damping: 34 }
-                    }
-                    className="absolute inset-0 rounded-lg bg-[#FF5500]"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-2">
-                  <span>{model.name}</span>
-                  {model.status === 'coming-soon' && (
-                    <span
-                      className={`font-mono-tech text-[10px] px-1.5 py-0.5 rounded ${
-                        isSelected
-                          ? 'bg-black/25 text-white'
-                          : 'bg-[var(--bg-elevated)] text-[var(--ink-secondary)]'
-                      }`}
-                    >
-                      Q2 27
-                    </span>
+          {/* Model Selector Tabs */}
+          <div
+            role="tablist"
+            aria-label="KORVA Models"
+            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] surface-card"
+          >
+            {PRODUCT_MODELS.map((model) => {
+              const isSelected = model.id === activeModel.id;
+              return (
+                <button
+                  key={model.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`panel-${model.id}`}
+                  onClick={() => handleSelectModel(model)}
+                  className={`relative px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    isSelected
+                      ? 'text-white'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="activeModelTabPill"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 420, damping: 34 }
+                      }
+                      className="absolute inset-0 rounded-lg bg-[#FF5500]"
+                      aria-hidden="true"
+                    />
                   )}
-                </span>
-              </button>
-            );
-          })}
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    <span>{model.name}</span>
+                    {model.status === 'coming-soon' && (
+                      <span
+                        className={`font-mono-tech text-[10px] px-1.5 py-0.5 rounded ${
+                          isSelected
+                            ? 'bg-black/25 text-white'
+                            : 'bg-[var(--bg-elevated)] text-[var(--ink-secondary)]'
+                        }`}
+                      >
+                        Q2 27
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* 2-Column Flagship Configurator */}
         <div
           id={`panel-${activeModel.id}`}
           role="tabpanel"
-          className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
+          className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start"
         >
           {/* Left Multi-Angle Studio Stage + External Floating 2.8x Magnifier Popover */}
           <div className="lg:col-span-7 relative">
@@ -637,7 +643,7 @@ export function LineupConfigurator() {
         </div>
 
         {/* Collapsible 13-Spec Comparison Table + 8-Item Box Checklist */}
-        <div className="mt-12">
+        <div className="mt-8">
           <button
             type="button"
             onClick={() => setSpecsExpanded((prev) => !prev)}

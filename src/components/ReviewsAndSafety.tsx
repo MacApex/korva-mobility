@@ -31,12 +31,12 @@ export function ReviewsAndSafety() {
   return (
     <section
       id="reviews"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-10 lg:py-12"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
               {copy.trust.heading}
             </h2>
           </div>
@@ -45,7 +45,7 @@ export function ReviewsAndSafety() {
             type="button"
             onClick={() => setIsMarqueePlaying((prev) => !prev)}
             aria-pressed={!isMarqueePlaying}
-            className="btn-tactile inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="btn-tactile inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             {isMarqueePlaying ? (
               <>
@@ -62,7 +62,7 @@ export function ReviewsAndSafety() {
         </div>
       </div>
 
-      <div className="relative mt-10 overflow-hidden">
+      <div className="relative mt-6 overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[var(--bg-canvas)] to-transparent sm:w-20"

@@ -3,7 +3,9 @@ import {
   ArrowRight,
   CaretDown,
   CheckCircle,
+  DownloadSimple,
   EnvelopeSimple,
+  FileText,
   MapPin,
   PaperPlaneTilt,
   WarningCircle,
@@ -36,6 +38,7 @@ export function SupportSection() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [manualNotice, setManualNotice] = useState<string | null>(null);
 
   const handleInquirySubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -74,20 +77,17 @@ export function SupportSection() {
   };
 
   return (
-    <section
-      id="support"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-28"
-    >
+    <section id="support" className="bg-[var(--bg-canvas)] pt-6 pb-14 sm:pt-8 sm:pb-16">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <div className="max-w-xl">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
                 {copy.support.heading}
-              </h2>
+              </h1>
             </div>
 
-            <div className="mt-8 border-t border-[var(--border-hairline)]">
+            <div className="mt-5 border-t border-[var(--border-hairline)]">
               {FAQS.map((faq) => (
                 <details key={faq.id} className="korva-accordion">
                   <summary>
@@ -99,11 +99,37 @@ export function SupportSection() {
                     />
                     <span>{faq.q[lang]}</span>
                   </summary>
-                  <div className="pb-5 pl-8 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <div className="pb-4 pl-8 text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {faq.a[lang]}
                   </div>
                 </details>
               ))}
+            </div>
+
+            {/* Compact Official PDF Manuals Bar */}
+            <div className="mt-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink-primary)]">
+                <FileText size={16} weight="bold" className="text-[#FF5500]" aria-hidden="true" />
+                <span>{copy.trust.manualTitle}</span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {[copy.trust.manualGt3, copy.trust.manualAir].map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setManualNotice(label)}
+                    className="btn-tactile inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[#FF5500] hover:text-[#FF5500]"
+                  >
+                    <DownloadSimple size={14} weight="bold" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+              {manualNotice && (
+                <p role="status" aria-live="polite" className="mt-2.5 text-xs text-[#FF5500]">
+                  {manualNotice}: {copy.trust.manualToast}
+                </p>
+              )}
             </div>
           </div>
 
@@ -314,7 +340,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] dark:bg-[#08090B]">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="grid grid-cols-1 gap-10 py-16 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 py-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <a
               href={routeHref('home')}
