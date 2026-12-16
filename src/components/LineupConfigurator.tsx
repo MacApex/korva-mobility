@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   BellSimpleRinging,
   CaretDown,
+  CaretLeft,
+  CaretRight,
   Check,
   CheckCircle,
+  MagnifyingGlassPlus,
   ShieldCheck,
   ShoppingBag,
   Truck,
@@ -44,11 +47,15 @@ export function LineupConfigurator() {
 
   const [activeModelId, setActiveModelId] = useState<ModelId>('gt3-4wd');
   const [activeColorId, setActiveColorId] = useState<ColorwayId>('black');
+  const [activeAngleIdx, setActiveAngleIdx] = useState(0);
+  const [isZooming, setIsZooming] = useState(false);
   const [noBattery, setNoBattery] = useState(false);
   const [specsExpanded, setSpecsExpanded] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const [reservedMono, setReservedMono] = useState(false);
   const addedTimerRef = useRef<number | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const zoomLayerRef = useRef<HTMLDivElement | null>(null);
 
   const activeModel =
     PRODUCT_MODELS.find((m) => m.id === activeModelId) ?? PRODUCT_MODELS[0];
@@ -56,6 +63,24 @@ export function LineupConfigurator() {
   const activeColorway =
     activeModel.colorways.find((c) => c.id === activeColorId) ??
     activeModel.colorways[0];
+
+  const galleryViews = useMemo(
+    () => [
+      {
+        id: `hero-${activeColorway.id}`,
+        label: {
+          en: copy.configurator.frontAngleLabel,
+          zh: copy.configurator.frontAngleLabel,
+        },
+        image: activeColorway.image,
+      },
+      ...activeModel.galleryAngles,
+    ],
+    [activeColorway, activeModel.galleryAngles, copy.configurator.frontAngleLabel]
+  );
+
+  const safeAngleIdx = activeAngleIdx < galleryViews.length ? activeAngleIdx : 0;
+  const activeView = galleryViews[safeAngleIdx] ?? galleryViews[0];
 
   const hasNoBatteryOption =
     activeModel.status === 'available' && Boolean(activeModel.noBatteryDiscountUsd);
@@ -82,6 +107,8 @@ export function LineupConfigurator() {
 
   const handleSelectModel = (model: ProductModel) => {
     setActiveModelId(model.id);
+    setActiveAngleIdx(0);
+    setIsZooming(false);
     if (!model.colorways.some((c) => c.id === activeColorId)) {
       setActiveColorId(model.colorways[0].id);
     }
@@ -89,6 +116,36 @@ export function LineupConfigurator() {
       setNoBattery(false);
     }
     setJustAdded(false);
+  };
+
+  const handleSelectColor = (colorId: ColorwayId) => {
+    setActiveColorId(colorId);
+    setActiveAngleIdx(0);
+    setIsZooming(false);
+  };
+
+  const handleStepAngle = (delta: number) => {
+    setIsZooming(false);
+    setActiveAngleIdx((prev) => (prev + delta + galleryViews.length) % galleryViews.length);
+  };
+
+  const handleStagePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || prefersReducedMotion) return;
+    const stage = stageRef.current;
+    const zoomLayer = zoomLayerRef.current;
+    if (!stage || !zoomLayer) return;
+    const rect = stage.getBoundingClientRect();
+    const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    zoomLayer.style.transformOrigin = `${xPct.toFixed(2)}% ${yPct.toFixed(2)}%`;
+    if (!isZooming) setIsZooming(true);
+  };
+
+  const handleStagePointerLeave = () => {
+    setIsZooming(false);
+    if (zoomLayerRef.current) {
+      zoomLayerRef.current.style.transformOrigin = '50% 50%';
+    }
   };
 
   const handleAddToCart = () => {
@@ -192,21 +249,145 @@ export function LineupConfigurator() {
           role="tabpanel"
           className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
         >
-          {/* Left Studio Stage: Zero text overlays on the photography */}
+          {/* Left Multi-Angle Studio Stage + 2.4x Hover Detail Magnifier */}
           <div className="lg:col-span-7">
-            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#101318] border border-[var(--border-hairline)] surface-card">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={`${activeModel.id}-${activeColorway.id}`}
-                  src={activeColorway.image}
-                  alt={`${activeModel.name} in ${activeColorway.name[lang]}`}
-                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-full w-full object-cover object-center"
-                />
-              </AnimatePresence>
+            <div
+              ref={stageRef}
+              onPointerMove={handleStagePointerMove}
+              onPointerLeave={handleStagePointerLeave}
+              className={`group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#101318] border surface-card transition-colors ${
+                isZooming
+                  ? 'border-[#FF5500]/70 cursor-crosshair'
+                  : 'border-[var(--border-hairline)] cursor-zoom-in'
+              }`}
+            >
+              <div
+                ref={zoomLayerRef}
+                className="h-full w-full will-change-transform transition-transform duration-200 ease-out"
+                style={{
+                  transform: isZooming && !prefersReducedMotion ? 'scale(2.4)' : 'scale(1)',
+                }}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={`${activeModel.id}-${activeView.id}`}
+                    src={activeView.image}
+                    alt={`${activeModel.name} - ${activeView.label[lang]} (${activeColorway.name[lang]})`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.015 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    draggable={false}
+                    className="h-full w-full select-none object-cover object-center"
+                  />
+                </AnimatePresence>
+              </div>
+
+              {/* Active Zoom Indicator (hidden at rest, visible only while hovering) */}
+              {isZooming && !prefersReducedMotion && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3.5 right-3.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 font-mono-tech text-[11px] font-semibold text-white backdrop-blur-sm border border-white/15"
+                >
+                  <MagnifyingGlassPlus size={13} weight="bold" className="text-[#FF5500]" />
+                  <span>{copy.configurator.zoomActiveLabel}</span>
+                </div>
+              )}
+
+              {/* Subtle Left/Right Angle Controls (pause zoom when hovered) */}
+              {galleryViews.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label={copy.configurator.prevAngle}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleStepAngle(-1);
+                    }}
+                    onPointerEnter={() => setIsZooming(false)}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/55 text-white opacity-90 backdrop-blur-sm transition-all hover:border-[#FF5500] hover:bg-[#FF5500] hover:opacity-100"
+                  >
+                    <CaretLeft size={16} weight="bold" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={copy.configurator.nextAngle}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleStepAngle(1);
+                    }}
+                    onPointerEnter={() => setIsZooming(false)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/55 text-white opacity-90 backdrop-blur-sm transition-all hover:border-[#FF5500] hover:bg-[#FF5500] hover:opacity-100"
+                  >
+                    <CaretRight size={16} weight="bold" aria-hidden="true" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Angle Caption & Hover Zoom Cue Bar */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+              <div className="flex items-center gap-2 font-mono-tech text-[var(--ink-secondary)]">
+                <span className="font-semibold text-[var(--ink-primary)] tabular-nums">
+                  {String(safeAngleIdx + 1).padStart(2, '0')} / {String(galleryViews.length).padStart(2, '0')}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="font-sans font-medium text-[var(--ink-primary)]">
+                  {activeView.label[lang]}
+                </span>
+              </div>
+              <div
+                className={`hidden sm:inline-flex items-center gap-1.5 font-mono-tech text-[11px] transition-colors ${
+                  isZooming ? 'text-[#FF5500] font-semibold' : 'text-[var(--ink-muted)]'
+                }`}
+              >
+                <MagnifyingGlassPlus size={14} weight="bold" aria-hidden="true" />
+                <span>{copy.configurator.hoverZoomHint}</span>
+              </div>
+            </div>
+
+            {/* Multi-Angle Thumbnail Strip */}
+            <div
+              role="group"
+              aria-label={lang === 'en' ? 'Product angle views' : '产品多角度视角'}
+              className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2.5"
+            >
+              {galleryViews.map((view, idx) => {
+                const isSelected = idx === safeAngleIdx;
+                return (
+                  <button
+                    key={view.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveAngleIdx(idx);
+                      setIsZooming(false);
+                    }}
+                    aria-pressed={isSelected}
+                    aria-label={`${view.label[lang]} (${idx + 1}/${galleryViews.length})`}
+                    className={`group/thumb flex flex-col overflow-hidden rounded-xl border text-left transition-all cursor-pointer bg-[var(--bg-surface)] ${
+                      isSelected
+                        ? 'border-[#FF5500] ring-2 ring-[#FF5500]/30'
+                        : 'border-[var(--border-hairline)] hover:border-[var(--border-strong)] opacity-85 hover:opacity-100'
+                    }`}
+                  >
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#101318]">
+                      <img
+                        src={view.image}
+                        alt={view.label[lang]}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover/thumb:scale-105"
+                      />
+                    </div>
+                    <span
+                      className={`truncate px-2 py-1.5 text-[11px] font-medium ${
+                        isSelected ? 'text-[#FF5500]' : 'text-[var(--ink-secondary)]'
+                      }`}
+                    >
+                      {view.label[lang]}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -255,7 +436,7 @@ export function LineupConfigurator() {
                     <button
                       key={color.id}
                       type="button"
-                      onClick={() => setActiveColorId(color.id)}
+                      onClick={() => handleSelectColor(color.id)}
                       aria-label={color.name[lang]}
                       aria-pressed={isActive}
                       className={`w-9 h-9 rounded-full border border-[var(--border-strong)] transition-transform cursor-pointer ${

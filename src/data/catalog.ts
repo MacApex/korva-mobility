@@ -24,6 +24,11 @@ export interface ProductModel {
     hex: string;
     image: string;
   }[];
+  galleryAngles: {
+    id: string;
+    label: BiText;
+    image: string;
+  }[];
   heroSpecs: {
     label: BiText;
     value: string;
@@ -119,6 +124,13 @@ export const PRODUCT_MODELS: ProductModel[] = [
       { id: 'olive', name: { en: 'Alpine Olive', zh: '高山军绿' }, hex: '#3D4A3A', image: './media/gt3-4wd-olive.jpg' },
       { id: 'khaki', name: { en: 'Desert Khaki', zh: '荒漠沙色' }, hex: '#A39274', image: './media/gt3-4wd-khaki.jpg' },
     ],
+    galleryAngles: [
+      { id: 'side', label: { en: 'Side Profile', zh: '正侧轮廓' }, image: './media/gt3-4wd-angle-side.jpg' },
+      { id: 'rear', label: { en: 'Rear 3/4', zh: '后侧 45°' }, image: './media/gt3-4wd-angle-rear.jpg' },
+      { id: 'top', label: { en: 'Top View', zh: '俯视全貌' }, image: './media/gt3-4wd-angle-top.jpg' },
+      { id: 'cockpit', label: { en: 'OLED Cockpit', zh: '操控驾驶舱' }, image: './media/handlebar-cockpit.jpg' },
+      { id: 'suspension', label: { en: '16-Spring Drive', zh: '16 簧四驱避震' }, image: './media/eng-suspension.jpg' },
+    ],
     heroSpecs: [
       { label: { en: 'Peak Output', zh: '峰值功率' }, value: '3000W', note: { en: '4WD Dual-Axle Hub Motors', zh: '四轮全地形高扭矩驱动' } },
       { label: { en: 'Max Dynamic Load', zh: '最大动态载重' }, value: '661 lbs', note: { en: '300 kg 6061 Aluminum Frame', zh: '300 kg 航空铝碳钢复合架' } },
@@ -159,6 +171,13 @@ export const PRODUCT_MODELS: ProductModel[] = [
       { id: 'olive', name: { en: 'Alpine Olive', zh: '高山军绿' }, hex: '#3D4A3A', image: './media/gt3-4wd-olive.jpg' },
       { id: 'khaki', name: { en: 'Desert Khaki', zh: '荒漠沙色' }, hex: '#A39274', image: './media/gt3-4wd-khaki.jpg' },
     ],
+    galleryAngles: [
+      { id: 'side', label: { en: 'Side Profile', zh: '正侧轮廓' }, image: './media/gt3-4wd-angle-side.jpg' },
+      { id: 'rear', label: { en: 'Rear 3/4', zh: '后侧 45°' }, image: './media/gt3-4wd-angle-rear.jpg' },
+      { id: 'top', label: { en: 'Top View', zh: '俯视全貌' }, image: './media/gt3-4wd-angle-top.jpg' },
+      { id: 'battery', label: { en: '36V LiFePO4', zh: '快拆电池包' }, image: './media/eng-battery.jpg' },
+      { id: 'fold', label: { en: '3-Sec Fold', zh: '3 秒折叠' }, image: './media/eng-fold.jpg' },
+    ],
     heroSpecs: [
       { label: { en: 'Peak Output', zh: '峰值功率' }, value: '1500W', note: { en: 'High-Efficiency 2WD Drive', zh: '高效低噪双轮电驱' } },
       { label: { en: 'Max Range', zh: '最高续航' }, value: '18.6 mi', note: { en: '30 km Per Single Charge', zh: '单次满电可达 30 公里' } },
@@ -197,6 +216,12 @@ export const PRODUCT_MODELS: ProductModel[] = [
     colorways: [
       { id: 'black', name: { en: 'Slate Obsidian', zh: '岩灰曜石' }, hex: '#23262E', image: './media/gt-air-studio.jpg' },
     ],
+    galleryAngles: [
+      { id: 'fold', label: { en: 'Trunk Fold', zh: '便携折叠' }, image: './media/eng-fold.jpg' },
+      { id: 'frame', label: { en: '6061 X-Frame', zh: '航空铝车架' }, image: './media/eng-frame.jpg' },
+      { id: 'cockpit', label: { en: 'OLED Cockpit', zh: '操控驾驶舱' }, image: './media/handlebar-cockpit.jpg' },
+      { id: 'battery', label: { en: '36V 8Ah Pack', zh: '轻量电池包' }, image: './media/eng-battery.jpg' },
+    ],
     heroSpecs: [
       { label: { en: 'Net Weight', zh: '整车净重' }, value: '50.7 lbs', note: { en: '23 kg Solo Trunk Lift', zh: '23 kg 单人轻松提放' } },
       { label: { en: 'Max Range', zh: '最高续航' }, value: '18.6 mi', note: { en: '36V 8Ah High-Density Pack', zh: '36V 8Ah 轻量磷酸铁锂包' } },
@@ -232,6 +257,11 @@ export const PRODUCT_MODELS: ProductModel[] = [
     defaultImage: './media/folio-7-studio.jpg',
     colorways: [
       { id: 'black', name: { en: 'Stealth Carbon', zh: '暗影碳黑' }, hex: '#14161A', image: './media/folio-7-studio.jpg' },
+    ],
+    galleryAngles: [
+      { id: 'fold', label: { en: 'Flat Fold', zh: '平板折叠' }, image: './media/eng-fold.jpg' },
+      { id: 'frame', label: { en: 'CNC Frame', zh: '轻量化车架' }, image: './media/eng-frame.jpg' },
+      { id: 'ipx5', label: { en: 'IPX5 Sealed', zh: '全天候密封' }, image: './media/eng-ipx5.jpg' },
     ],
     heroSpecs: [
       { label: { en: 'Target Weight', zh: '目标净重' }, value: '39 lbs', note: { en: 'Flat-Fold Chassis Preview', zh: '超薄平板折叠架构' } },
