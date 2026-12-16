@@ -60,8 +60,20 @@ export function EngineeringShowcase() {
       });
     }, sectionRef);
 
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    const postTransitionTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 280);
+
     return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(postTransitionTimer);
       ctx.revert();
+      window.requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
     };
   }, []);
 

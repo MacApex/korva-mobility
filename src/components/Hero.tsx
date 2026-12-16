@@ -6,7 +6,7 @@ import { getCopy } from '../data/i18n';
 import { MagneticButton, SplitHeading } from './MotionPrimitives';
 
 export function Hero() {
-  const { lang } = useStore();
+  const { lang, navigate } = useStore();
   const copy = getCopy(lang);
   const prefersReducedMotion = useReducedMotion();
 
@@ -141,7 +141,11 @@ export function Hero() {
           <div className="mt-7 flex flex-wrap items-center gap-3.5">
             <MagneticButton>
               <a
-                href="#models"
+                href="#/shop"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('shop');
+                }}
                 className="btn-tactile inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#FF5500] hover:bg-[#FF6A1A] text-sm sm:text-base font-semibold text-white whitespace-nowrap shadow-lg shadow-black/20"
               >
                 <span>{copy.hero.primaryCta}</span>
@@ -150,7 +154,11 @@ export function Hero() {
             </MagneticButton>
 
             <a
-              href="#capabilities"
+              href="#/engineering"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('engineering');
+              }}
               className="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white/15 backdrop-blur-md border border-white/35 hover:bg-white/25 hover:border-white/60 text-sm sm:text-base font-semibold text-white whitespace-nowrap"
             >
               <span>{copy.hero.secondaryCta}</span>

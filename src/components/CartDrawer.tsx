@@ -15,6 +15,7 @@ export function CartDrawer() {
   const {
     lang,
     currency,
+    navigate,
     items,
     totalCount,
     subtotalUsd,
@@ -57,10 +58,7 @@ export function CartDrawer() {
   const handleBrowseModels = () => {
     setCheckoutDone(false);
     closeCart();
-    const modelsEl = document.getElementById('models');
-    if (modelsEl) {
-      modelsEl.scrollIntoView({ behavior: 'smooth' });
-    }
+    navigate('shop');
   };
 
   const handleSimulatedCheckout = () => {

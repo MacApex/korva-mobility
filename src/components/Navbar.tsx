@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   CaretLeft,
   CaretRight,
@@ -10,14 +11,21 @@ import {
   Tag,
   X,
 } from '@phosphor-icons/react';
-import { useStore } from '../context/StoreContext';
+import {
+  parseHashRoute,
+  routeToHash,
+  useStore,
+  type PageRoute,
+} from '../context/StoreContext';
 import { getCopy } from '../data/i18n';
 import { BrandMark } from './BrandMark';
 import { ScrollProgressRail } from './MotionPrimitives';
 
 export function Navbar() {
-  const { lang, toggleLang, theme, toggleTheme, totalCount, openCart } = useStore();
+  const { lang, toggleLang, theme, toggleTheme, route, navigate, totalCount, openCart } =
+    useStore();
   const copy = getCopy(lang);
+  const prefersReducedMotion = useReducedMotion();
   const slides = copy.promoBar.slides;
 
   const [promoIndex, setPromoIndex] = useState(0);
@@ -25,17 +33,26 @@ export function Navbar() {
   const backdropPressRef = useRef(false);
 
   const activeSlide = slides[promoIndex % slides.length];
+  const activeSlideRoute = parseHashRoute(activeSlide.href);
 
-  const navLinks = [
-    { href: '#top', label: copy.nav.home },
-    { href: '#models', label: copy.nav.shop },
-    { href: '#promo', label: copy.nav.offers },
-    { href: '#engineering', label: copy.nav.engineering },
-    { href: '#affiliate', label: copy.nav.affiliate },
-    { href: '#journal', label: copy.nav.journal },
-    { href: '#about', label: copy.nav.about },
-    { href: '#support', label: copy.nav.support },
+  const navLinks: { route: PageRoute; label: string }[] = [
+    { route: 'home', label: copy.nav.home },
+    { route: 'shop', label: copy.nav.shop },
+    { route: 'offers', label: copy.nav.offers },
+    { route: 'engineering', label: copy.nav.engineering },
+    { route: 'affiliate', label: copy.nav.affiliate },
+    { route: 'journal', label: copy.nav.journal },
+    { route: 'about', label: copy.nav.about },
+    { route: 'support', label: copy.nav.support },
   ];
+
+  // Close mobile nav dialog if route changes externally (e.g., browser Back/Forward)
+  useEffect(() => {
+    const dialog = mobileDialogRef.current;
+    if (dialog && dialog.open) {
+      dialog.close();
+    }
+  }, [route]);
 
   const prevSlide = () => {
     setPromoIndex((prev) => (prev - 1 + slides.length) % slides.length);
@@ -57,6 +74,18 @@ export function Navbar() {
     if (dialog && dialog.open) {
       dialog.close();
     }
+  };
+
+  const handleRouteClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    target: PageRoute,
+    shouldCloseMobile = false,
+  ) => {
+    e.preventDefault();
+    if (shouldCloseMobile) {
+      closeMobileNav();
+    }
+    navigate(target);
   };
 
   const handleMobileBackdropDown = (e: React.PointerEvent<HTMLDialogElement>) => {
@@ -87,7 +116,8 @@ export function Navbar() {
           </button>
 
           <a
-            href={activeSlide.href}
+            href={routeToHash(activeSlideRoute)}
+            onClick={(e) => handleRouteClick(e, activeSlideRoute)}
             className="min-w-0 flex-1 flex items-center justify-center gap-2 text-xs font-medium text-[#F2F4F7] hover:text-[#FF5500] transition-colors"
           >
             <Tag size={13} weight="fill" className="text-[#FF5500] shrink-0 hidden sm:inline" aria-hidden="true" />
@@ -108,11 +138,12 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Main 68px Sticky Header with ScrollProgressRail */}
+      {/* Main 68px Sticky Header with Active Route Indicator & ScrollProgressRail */}
       <header className="sticky top-0 z-40 h-[68px] w-full bg-[var(--header-glass)] backdrop-blur-md border-b border-[var(--border-hairline)]">
         <div className="max-w-7xl mx-auto h-full px-3.5 sm:px-6 xl:px-8 flex items-center justify-between gap-2 lg:gap-4">
           <a
-            href="#top"
+            href="#/"
+            onClick={(e) => handleRouteClick(e, 'home')}
             aria-label="KORVA Home"
             className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-[#FF5500] rounded-sm"
           >
@@ -121,17 +152,38 @@ export function Navbar() {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-4 xl:gap-6"
+            className="hidden lg:flex h-full items-center gap-4 xl:gap-6"
           >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-[13.5px] xl:text-[14px] font-bold tracking-[-0.01em] text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors whitespace-nowrap"
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = route === link.route;
+              return (
+                <a
+                  key={link.route}
+                  href={routeToHash(link.route)}
+                  onClick={(e) => handleRouteClick(e, link.route)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative h-full inline-flex items-center text-[13.5px] xl:text-[14px] font-bold tracking-[-0.01em] transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'text-[#FF5500]'
+                      : 'text-[var(--ink-primary)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-bar"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 460, damping: 36 }
+                      }
+                      className="pointer-events-none absolute bottom-0 inset-x-0 h-[2.5px] rounded-full bg-[#FF5500]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -213,12 +265,16 @@ export function Navbar() {
       >
         <div className="flex flex-col h-full w-full px-6 py-5 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
           <div className="flex items-center justify-between pb-5 border-b border-[var(--border-hairline)]">
-            <div className="flex items-center gap-2">
+            <a
+              href="#/"
+              onClick={(e) => handleRouteClick(e, 'home', true)}
+              className="flex items-center gap-2"
+            >
               <BrandMark variant="lockup" className="h-[22px] w-auto" />
               <span id="mobile-nav-title" className="sr-only">
                 KORVA Navigation
               </span>
-            </div>
+            </a>
             <button
               type="button"
               onClick={closeMobileNav}
@@ -230,19 +286,32 @@ export function Navbar() {
           </div>
 
           <nav aria-label="Mobile navigation" className="flex-1 overflow-y-auto py-4">
-            {navLinks.map((link, idx) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={closeMobileNav}
-                className="flex items-baseline justify-between py-3 border-b border-[var(--border-hairline)] text-xl font-display font-bold text-[var(--ink-primary)] hover:text-[#FF5500] transition-colors"
-              >
-                <span>{link.label}</span>
-                <span className="font-mono-tech text-xs text-[var(--ink-muted)]">
-                  0{idx + 1}
-                </span>
-              </a>
-            ))}
+            {navLinks.map((link, idx) => {
+              const isActive = route === link.route;
+              return (
+                <a
+                  key={link.route}
+                  href={routeToHash(link.route)}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={(e) => handleRouteClick(e, link.route, true)}
+                  className={`flex items-baseline justify-between py-3 border-b border-[var(--border-hairline)] text-xl font-display font-bold transition-colors ${
+                    isActive
+                      ? 'text-[#FF5500]'
+                      : 'text-[var(--ink-primary)] hover:text-[#FF5500]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    {isActive && (
+                      <span className="h-2 w-2 rounded-full bg-[#FF5500]" aria-hidden="true" />
+                    )}
+                    <span>{link.label}</span>
+                  </span>
+                  <span className="font-mono-tech text-xs text-[var(--ink-muted)]">
+                    0{idx + 1}
+                  </span>
+                </a>
+              );
+            })}
           </nav>
 
           <div className="pt-4 border-t border-[var(--border-hairline)] grid grid-cols-2 gap-2.5">

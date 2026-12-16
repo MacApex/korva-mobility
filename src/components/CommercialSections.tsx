@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import {
   ArrowRight,
   BookOpen,
   CalendarBlank,
+  CaretRight,
   Check,
   CheckCircle,
   Clock,
@@ -11,15 +12,18 @@ import {
   Gift,
   GlobeHemisphereWest,
   Handshake,
+  House,
   ShieldCheck,
+  ShoppingBag,
   Tag,
   Timer,
   Truck,
   WarningCircle,
+  Wrench,
   X,
 } from '@phosphor-icons/react';
 import { getCopy } from '../data/i18n';
-import { useStore } from '../context/StoreContext';
+import { useStore, type PageRoute } from '../context/StoreContext';
 import {
   AnimatedCounter,
   MagneticButton,
@@ -34,6 +38,200 @@ const DIALOG_CLOSEDBY_ATTR = {
 } as unknown as React.DialogHTMLAttributes<HTMLDialogElement>;
 
 const ASSURANCE_ICONS = [Truck, CalendarBlank, ShieldCheck, CreditCard] as const;
+
+function routeHref(route: PageRoute): string {
+  return route === 'home' ? '#/' : `#/${route}`;
+}
+
+export interface PageBannerProps {
+  title: string;
+  subtitle: string;
+  pageLabel: string;
+}
+
+export function PageBanner({ title, subtitle, pageLabel }: PageBannerProps) {
+  const { lang, navigate } = useStore();
+  const copy = getCopy(lang);
+
+  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    navigate('home');
+  };
+
+  return (
+    <section className="tech-grid-surface border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] py-14 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        <nav
+          aria-label={lang === 'en' ? 'Breadcrumb' : '页面导航'}
+          className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]"
+        >
+          <a
+            href={routeHref('home')}
+            onClick={handleHomeClick}
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+          >
+            <House size={14} weight="bold" aria-hidden="true" />
+            <span>{copy.nav.home}</span>
+          </a>
+          <CaretRight size={12} weight="bold" className="text-[var(--ink-muted)]" aria-hidden="true" />
+          <span className="font-semibold text-[var(--accent)]" aria-current="page">
+            {pageLabel}
+          </span>
+        </nav>
+
+        <div className="mt-5 max-w-2xl">
+          <SplitHeading
+            as="h1"
+            immediate
+            text={title}
+            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[3rem] lg:leading-[1.08]"
+          />
+          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+            {subtitle}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function HomeDirectoryGrid() {
+  const { lang, navigate } = useStore();
+
+  const tiles: {
+    route: PageRoute;
+    icon: typeof ShoppingBag;
+    title: string;
+    desc: string;
+    cta: string;
+  }[] =
+    lang === 'en'
+      ? [
+          {
+            route: 'shop',
+            icon: ShoppingBag,
+            title: 'Shop & Configure',
+            desc: 'Compare KORVA R4, R2, Air, and Mono chassis with 13 specs and modular gear.',
+            cta: 'Open Store',
+          },
+          {
+            route: 'engineering',
+            icon: Wrench,
+            title: 'Engineering & Cockpit',
+            desc: 'Inspect the 5 mechanical upgrades, interactive 2.4" OLED pins, and field reel.',
+            cta: 'Explore Systems',
+          },
+          {
+            route: 'offers',
+            icon: Tag,
+            title: 'Launch Offers',
+            desc: 'Save $100 with code KORVA100 plus a complimentary $79 Modular Side Pocket.',
+            cta: 'View Offers',
+          },
+          {
+            route: 'journal',
+            icon: BookOpen,
+            title: 'Field Journal',
+            desc: 'Overland loadouts, salt-air pier maintenance, and dual-battery range guides.',
+            cta: 'Read Guides',
+          },
+        ]
+      : [
+          {
+            route: 'shop',
+            icon: ShoppingBag,
+            title: '车型选购与定制',
+            desc: '对比 KORVA R4、R2、Air 与 Mono 四大底盘参数及模块化户外配件。',
+            cta: '进入商城',
+          },
+          {
+            route: 'engineering',
+            icon: Wrench,
+            title: '核心工程与驾驶舱',
+            desc: '拆解五项机械进化、2.4 寸 OLED 车把交互与全地形实战影像。',
+            cta: '探索工程',
+          },
+          {
+            route: 'offers',
+            icon: Tag,
+            title: '当季首发礼遇',
+            desc: '使用优惠码 KORVA100 立减 $100，订购 R4 再赠价值 $79 战术侧袋。',
+            cta: '查看优惠',
+          },
+          {
+            route: 'journal',
+            icon: BookOpen,
+            title: '户外探索日志',
+            desc: '阅读工程团队撰写的营地配重方案、海钓养护与双电续航指南。',
+            cta: '阅读日志',
+          },
+        ];
+
+  const handleTileClick = (target: PageRoute) => (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    navigate(target);
+  };
+
+  return (
+    <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        <div className="max-w-2xl">
+          <SplitHeading
+            as="h2"
+            text={lang === 'en' ? 'Explore every dimension of KORVA.' : '深入探索 KORVA 全系体验。'}
+            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]"
+          />
+          <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+            {lang === 'en'
+              ? 'Jump directly to chassis configuration, mechanical engineering, seasonal offers, or trail guides.'
+              : '直达车型定制、底层工程拆解、首发礼遇活动或户外实战日志。'}
+          </p>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {tiles.map((tile, idx) => {
+            const Icon = tile.icon;
+            return (
+              <SpotlightCard
+                key={tile.route}
+                delay={idx * 0.06}
+                className="group rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-colors hover:border-[var(--accent)]/50 dark:shadow-none"
+              >
+                <a
+                  href={routeHref(tile.route)}
+                  onClick={handleTileClick(tile.route)}
+                  className="relative z-20 flex h-full flex-col justify-between gap-6 p-6"
+                >
+                  <div>
+                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--accent)]">
+                      <Icon size={20} weight="bold" aria-hidden="true" />
+                    </div>
+                    <h3 className="mt-4 font-display text-lg font-semibold text-[var(--ink-primary)]">
+                      {tile.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                      {tile.desc}
+                    </p>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)]">
+                    <span>{tile.cta}</span>
+                    <ArrowRight
+                      size={15}
+                      weight="bold"
+                      className="transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </a>
+              </SpotlightCard>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function getRemainingParts(totalSeconds: number) {
   const clamped = Math.max(0, totalSeconds);
@@ -50,7 +248,7 @@ function getRemainingParts(totalSeconds: number) {
 }
 
 export function PromoOfferBanner() {
-  const { lang } = useStore();
+  const { lang, navigate } = useStore();
   const copy = getCopy(lang);
 
   // Rolling 3d 14h 42m 18s seasonal launch countdown
@@ -73,6 +271,11 @@ export function PromoOfferBanner() {
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2200);
+  };
+
+  const handleConfigureClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    navigate('shop');
   };
 
   const parts = getRemainingParts(secondsLeft);
@@ -141,7 +344,8 @@ export function PromoOfferBanner() {
 
                 <MagneticButton>
                   <a
-                    href="#models"
+                    href={routeHref('shop')}
+                    onClick={handleConfigureClick}
                     className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
                   >
                     <span>{copy.promo.cta}</span>
@@ -237,14 +441,14 @@ export function BrandStorySection() {
   return (
     <section
       id="about"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="max-w-2xl">
           <SplitHeading
             as="h2"
             text={copy.about.heading}
-            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]"
+            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]"
           />
           <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
             {copy.about.sub}
@@ -347,14 +551,14 @@ export function AffiliateProgramSection() {
   return (
     <section
       id="affiliate"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="max-w-2xl">
           <SplitHeading
             as="h2"
             text={copy.affiliate.heading}
-            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]"
+            className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]"
           />
           <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
             {copy.affiliate.sub}
@@ -573,11 +777,11 @@ export function FieldJournalSection() {
   return (
     <section
       id="journal"
-      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]">
             {copy.journal.heading}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
