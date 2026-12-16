@@ -199,7 +199,6 @@ export function Navbar() {
                 className="inline-flex items-center gap-1.5 rounded px-2 py-1 font-mono-tech text-[11px] font-semibold text-[#F2F4F7] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <RegionFlag code={activeCurrency.code} className="w-[17px] h-[12px]" />
-                <span className="text-[#FF6A1A]">{activeCurrency.countryCode}</span>
                 <span>
                   {activeCurrency.code} {activeCurrency.symbol}
                 </span>
@@ -487,7 +486,7 @@ export function Navbar() {
                     >
                       <RegionFlag code={opt.code} className="w-[16px] h-[11px]" />
                       <span>
-                        {opt.countryCode} {opt.symbol}
+                        {opt.code} {opt.symbol}
                       </span>
                     </button>
                   );

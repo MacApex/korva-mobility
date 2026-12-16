@@ -14,9 +14,9 @@ import { FAQS, PRODUCT_MODELS } from '../data/catalog';
 import { getCopy } from '../data/i18n';
 import { useStore, type PageRoute } from '../context/StoreContext';
 import { BrandMark } from './BrandMark';
+import { PaymentBadges } from './PaymentBadges';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PAYMENT_METHODS = ['Visa', 'Mastercard', 'Amex', 'Apple Pay', 'Shop Pay', 'PayPal'];
 
 interface FormErrors {
   name?: string;
@@ -489,19 +489,9 @@ export function SiteFooter() {
         <div className="flex flex-col items-start justify-between gap-4 border-t border-[var(--border-hairline)] py-6 sm:flex-row sm:items-center">
           <p className="text-xs text-[var(--ink-muted)]">{copy.footer.copyright}</p>
 
-          <div
-            className="flex flex-wrap items-center gap-2"
-            aria-label={lang === 'en' ? 'Supported payment methods' : '支持的支付方式'}
-          >
-            {PAYMENT_METHODS.map((method) => (
-              <span
-                key={method}
-                className="rounded border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--ink-secondary)]"
-              >
-                {method}
-              </span>
-            ))}
-          </div>
+          <PaymentBadges
+            ariaLabel={lang === 'en' ? 'Supported payment methods' : '支持的支付方式'}
+          />
         </div>
       </div>
     </footer>

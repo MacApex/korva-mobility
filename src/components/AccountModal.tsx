@@ -149,7 +149,7 @@ export function AccountModal() {
               <p className="mt-1 inline-flex items-center gap-2 font-mono-tech text-sm font-bold text-[var(--ink-primary)]">
                 <RegionFlag code={activeCurrencyMeta.code} className="w-[18px] h-[12px]" />
                 <span>
-                  {activeCurrencyMeta.countryCode} · {activeCurrencyMeta.code} ({activeCurrencyMeta.symbol})
+                  {activeCurrencyMeta.code} {activeCurrencyMeta.symbol}
                 </span>
               </p>
             </div>
