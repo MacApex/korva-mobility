@@ -3,6 +3,7 @@ import { Check, CheckCircle, Pause, Play, Prohibit, Warning } from '@phosphor-ic
 import { SCENARIOS, TERRAIN_GUIDE } from '../data/catalog';
 import { getCopy } from '../data/i18n';
 import { useStore } from '../context/StoreContext';
+import { SplitHeading } from './MotionPrimitives';
 
 const LAZY_VIDEO_ATTR = {
   loading: 'lazy',
@@ -72,26 +73,28 @@ export function ScenariosAndTerrain() {
   return (
     <section
       id="scenarios"
-      className="border-t border-white/[0.08] bg-[#0B0D10] py-24 lg:py-32"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="max-w-2xl">
-          <p className="font-mono-tech text-xs font-medium uppercase tracking-[0.18em] text-[#FF5500]">
+          <p className="font-mono-tech text-xs font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
             {copy.scenarios.eyebrow}
           </p>
-          <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-[#F2F4F7] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
-            {copy.scenarios.heading}
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#A6B0BE] sm:text-lg">
+          <SplitHeading
+            as="h2"
+            text={copy.scenarios.heading}
+            className="mt-4 font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]"
+          />
+          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
             {copy.scenarios.sub}
           </p>
         </div>
 
         <div
           ref={frameRef}
-          className="mt-12 overflow-hidden rounded-xl border border-white/[0.09] bg-[#12151B]"
+          className="mt-12 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_6px_24px_rgba(15,23,42,0.06)] dark:shadow-none"
         >
-          <div className="relative aspect-video w-full overflow-hidden bg-[#0D0F13]">
+          <div className="relative aspect-video w-full overflow-hidden bg-[#0B0D10]">
             {!videoFailed ? (
               <video
                 ref={videoRef}
@@ -128,8 +131,8 @@ export function ScenariosAndTerrain() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] bg-[#12151B] px-5 py-4 sm:px-6">
-            <span className="font-display text-sm font-medium text-[#F2F4F7] sm:text-base">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-4 sm:px-6">
+            <span className="font-display text-sm font-semibold text-[var(--ink-primary)] sm:text-base">
               {copy.scenarios.videoTitle}
             </span>
             <button
@@ -137,7 +140,7 @@ export function ScenariosAndTerrain() {
               onClick={togglePlayback}
               aria-pressed={!isPlaying}
               aria-label={isPlaying ? copy.hero.pauseVideo : copy.hero.playVideo}
-              className="btn-tactile inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/[0.12] bg-[#1C2028] px-3.5 py-2 text-xs font-medium text-[#F2F4F7] hover:border-[#FF5500] hover:text-[#FF5500]"
+              className="btn-tactile inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               {isPlaying ? (
                 <>
@@ -158,11 +161,11 @@ export function ScenariosAndTerrain() {
           {SCENARIOS.map((scenario) => (
             <article
               key={scenario.id}
-              className={`group flex flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-[#12151B] ${
+              className={`group flex flex-col overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none ${
                 scenario.span === 'wide' ? 'md:col-span-7' : 'md:col-span-5'
               }`}
             >
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[#0D0F13]">
+              <div className="aspect-[16/10] w-full overflow-hidden bg-[#12151B]">
                 <img
                   src={scenario.image}
                   alt={scenario.title[lang]}
@@ -173,12 +176,12 @@ export function ScenariosAndTerrain() {
                 />
               </div>
 
-              <div className="flex flex-1 flex-col justify-between border-t border-white/[0.06] bg-[#12151B] p-6">
+              <div className="flex flex-1 flex-col justify-between border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
                 <div>
-                  <h3 className="font-display text-xl font-semibold text-[#F2F4F7]">
+                  <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
                     {scenario.title[lang]}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#A6B0BE]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {scenario.summary[lang]}
                   </p>
                 </div>
@@ -188,42 +191,62 @@ export function ScenariosAndTerrain() {
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-white/[0.09] bg-[#12151B] p-6 sm:p-8">
+          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none sm:p-8">
             <div className="flex items-center gap-3">
-              <CheckCircle size={22} weight="fill" className="text-emerald-400" aria-hidden="true" />
-              <h3 className="font-display text-xl font-semibold text-[#F2F4F7]">
+              <CheckCircle
+                size={22}
+                weight="fill"
+                className="text-emerald-600 dark:text-emerald-400"
+                aria-hidden="true"
+              />
+              <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
                 {copy.scenarios.bestTitle}
               </h3>
             </div>
 
-            <ul className="mt-6 divide-y divide-white/[0.07]">
+            <ul className="mt-6 divide-y divide-[var(--border-hairline)]">
               {TERRAIN_GUIDE.best.map((surface) => (
                 <li
                   key={surface.en}
-                  className="flex items-center gap-3 py-3.5 text-sm text-[#D6DAE2] first:pt-0 last:pb-0"
+                  className="flex items-center gap-3 py-3.5 text-sm text-[var(--ink-primary)] first:pt-0 last:pb-0"
                 >
-                  <Check size={16} weight="bold" className="shrink-0 text-emerald-400" aria-hidden="true" />
+                  <Check
+                    size={16}
+                    weight="bold"
+                    className="shrink-0 text-emerald-600 dark:text-emerald-400"
+                    aria-hidden="true"
+                  />
                   <span>{surface[lang]}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-xl border border-white/[0.09] bg-[#12151B] p-6 sm:p-8">
+          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none sm:p-8">
             <div className="flex items-center gap-3">
-              <Warning size={22} weight="fill" className="text-[#A6B0BE]" aria-hidden="true" />
-              <h3 className="font-display text-xl font-semibold text-[#F2F4F7]">
+              <Warning
+                size={22}
+                weight="fill"
+                className="text-[var(--ink-secondary)]"
+                aria-hidden="true"
+              />
+              <h3 className="font-display text-xl font-semibold text-[var(--ink-primary)]">
                 {copy.scenarios.avoidTitle}
               </h3>
             </div>
 
-            <ul className="mt-6 divide-y divide-white/[0.07]">
+            <ul className="mt-6 divide-y divide-[var(--border-hairline)]">
               {TERRAIN_GUIDE.avoid.map((surface) => (
                 <li
                   key={surface.en}
-                  className="flex items-center gap-3 py-3.5 text-sm text-[#A6B0BE] first:pt-0 last:pb-0"
+                  className="flex items-center gap-3 py-3.5 text-sm text-[var(--ink-secondary)] first:pt-0 last:pb-0"
                 >
-                  <Prohibit size={16} weight="bold" className="shrink-0 text-[#7C8391]" aria-hidden="true" />
+                  <Prohibit
+                    size={16}
+                    weight="bold"
+                    className="shrink-0 text-[var(--ink-muted)]"
+                    aria-hidden="true"
+                  />
                   <span>{surface[lang]}</span>
                 </li>
               ))}

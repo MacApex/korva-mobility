@@ -1,9 +1,14 @@
 interface BrandMarkProps {
   variant?: 'mark' | 'lockup';
+  tone?: 'auto' | 'light';
   className?: string;
 }
 
-export function BrandMark({ variant = 'lockup', className }: BrandMarkProps) {
+export function BrandMark({
+  variant = 'lockup',
+  tone = 'auto',
+  className,
+}: BrandMarkProps) {
   if (variant === 'mark') {
     return (
       <svg
@@ -26,6 +31,8 @@ export function BrandMark({ variant = 'lockup', className }: BrandMarkProps) {
     );
   }
 
+  const wordmarkFill = tone === 'light' ? '#F2F4F7' : 'var(--ink-primary, currentColor)';
+
   return (
     <svg
       viewBox="0 0 220 44"
@@ -45,7 +52,7 @@ export function BrandMark({ variant = 'lockup', className }: BrandMarkProps) {
         <path d="M37 19.5H44.2L34.2 30.8H28.2L37 19.5Z" fill="#FF5500" />
         <path d="M28.2 33.2H34.5L44.5 44.5H37.2L28.2 33.2Z" fill="#FF5500" />
       </g>
-      <g fill="#F2F4F7">
+      <g fill={wordmarkFill}>
         <path d="M56 11H60.4V33H56V11Z" />
         <path d="M72.4 11H78L67.2 21.3H62L72.4 11Z" />
         <path d="M62.4 22.8H67.6L78.2 33H72.5L62.4 22.8Z" />

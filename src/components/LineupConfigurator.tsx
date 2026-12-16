@@ -19,6 +19,7 @@ import {
 } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
 import { getCopy } from '../data/i18n';
+import { MagneticButton, SplitHeading } from './MotionPrimitives';
 
 const SPEC_KEYS: (keyof ProductModel['fullSpecs'])[] = [
   'range',
@@ -120,23 +121,23 @@ export function LineupConfigurator() {
     <section
       id="models"
       aria-labelledby="models-heading"
-      className="py-24 sm:py-32 px-5 sm:px-8 bg-[#0B0D10] border-t border-white/[0.06]"
+      className="py-24 sm:py-32 px-5 sm:px-8 bg-[var(--bg-canvas)] border-t border-[var(--border-hairline)]"
     >
       <div className="max-w-7xl mx-auto">
         <div className="max-w-2xl">
-          <h2
+          <SplitHeading
+            as="h2"
             id="models-heading"
-            className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-[#F2F4F7]"
-          >
-            {copy.configurator.heading}
-          </h2>
+            text={copy.configurator.heading}
+            className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-[var(--ink-primary)]"
+          />
         </div>
 
         {/* Model Selector Tabs */}
         <div
           role="tablist"
           aria-label="KORVA Models"
-          className="mt-8 inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#12151B] border border-white/[0.08]"
+          className="mt-8 inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] surface-card"
         >
           {PRODUCT_MODELS.map((model) => {
             const isSelected = model.id === activeModel.id;
@@ -148,8 +149,10 @@ export function LineupConfigurator() {
                 aria-selected={isSelected}
                 aria-controls={`panel-${model.id}`}
                 onClick={() => handleSelectModel(model)}
-                className={`relative px-4 sm:px-5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  isSelected ? 'text-white' : 'text-[#A6B0BE] hover:text-[#F2F4F7]'
+                className={`relative px-4 sm:px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  isSelected
+                    ? 'text-white'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 {isSelected && (
@@ -171,7 +174,7 @@ export function LineupConfigurator() {
                       className={`font-mono-tech text-[10px] px-1.5 py-0.5 rounded ${
                         isSelected
                           ? 'bg-black/25 text-white'
-                          : 'bg-[#1C2028] text-[#A6B0BE]'
+                          : 'bg-[var(--bg-elevated)] text-[var(--ink-secondary)]'
                       }`}
                     >
                       Q2 27
@@ -191,7 +194,7 @@ export function LineupConfigurator() {
         >
           {/* Left Studio Stage: Zero text overlays on the photography */}
           <div className="lg:col-span-7">
-            <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#0F1115] border border-white/[0.08]">
+            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#101318] border border-[var(--border-hairline)] surface-card">
               <AnimatePresence mode="wait">
                 <motion.img
                   key={`${activeModel.id}-${activeColorway.id}`}
@@ -209,38 +212,38 @@ export function LineupConfigurator() {
 
           {/* Right Configurator Controls */}
           <div className="lg:col-span-5 flex flex-col">
-            <p className="font-mono-tech text-xs font-medium text-[#FF5500]">
+            <p className="font-mono-tech text-xs font-semibold text-[#FF5500]">
               {activeModel.driveTag[lang]}
             </p>
 
             <div className="mt-1.5 flex items-baseline justify-between gap-4 flex-wrap">
-              <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F2F4F7]">
+              <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink-primary)]">
                 {activeModel.name}
               </h3>
 
               <div className="flex items-baseline gap-2.5">
-                <span className="font-display text-3xl font-bold tabular-nums text-[#F2F4F7]">
+                <span className="font-display text-3xl font-bold tabular-nums text-[var(--ink-primary)]">
                   {formatPrice(effectivePriceUsd, currency)}
                 </span>
                 {effectiveCompareAtUsd !== undefined && (
-                  <span className="font-mono-tech text-sm tabular-nums text-[#7C8391] line-through">
+                  <span className="font-mono-tech text-sm tabular-nums text-[var(--ink-muted)] line-through">
                     {formatPrice(effectiveCompareAtUsd, currency)}
                   </span>
                 )}
               </div>
             </div>
 
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#A6B0BE]">
+            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[var(--ink-secondary)]">
               {activeModel.summary[lang]}
             </p>
 
             {/* Colorway Swatches */}
-            <div className="mt-6 pt-5 border-t border-white/[0.08]">
+            <div className="mt-6 pt-5 border-t border-[var(--border-hairline)]">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-mono-tech text-[#A6B0BE]">
+                <span className="font-mono-tech text-[var(--ink-secondary)]">
                   {copy.configurator.colorLabel}
                 </span>
-                <span className="font-medium text-[#F2F4F7]">
+                <span className="font-semibold text-[var(--ink-primary)]">
                   {activeColorway.name[lang]}
                 </span>
               </div>
@@ -255,9 +258,9 @@ export function LineupConfigurator() {
                       onClick={() => setActiveColorId(color.id)}
                       aria-label={color.name[lang]}
                       aria-pressed={isActive}
-                      className={`w-9 h-9 rounded-full border border-white/[0.22] transition-transform cursor-pointer ${
+                      className={`w-9 h-9 rounded-full border border-[var(--border-strong)] transition-transform cursor-pointer ${
                         isActive
-                          ? 'ring-2 ring-[#FF5500] ring-offset-2 ring-offset-[#0B0D10] scale-105'
+                          ? 'ring-2 ring-[#FF5500] ring-offset-2 ring-offset-[var(--bg-canvas)] scale-105'
                           : 'hover:scale-105 opacity-85 hover:opacity-100'
                       }`}
                       style={{ backgroundColor: color.hex }}
@@ -270,7 +273,7 @@ export function LineupConfigurator() {
             {/* Package Toggle (Available models only) */}
             {hasNoBatteryOption && activeModel.noBatteryDiscountUsd && (
               <div className="mt-6">
-                <p className="font-mono-tech text-xs text-[#A6B0BE]">
+                <p className="font-mono-tech text-xs text-[var(--ink-secondary)]">
                   {copy.configurator.packageLabel}
                 </p>
                 <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -280,14 +283,14 @@ export function LineupConfigurator() {
                     aria-pressed={!noBattery}
                     className={`btn-tactile text-left px-3.5 py-3 rounded-lg border cursor-pointer ${
                       !noBattery
-                        ? 'bg-[#1C2028] border-[#FF5500] text-[#F2F4F7]'
-                        : 'bg-[#12151B] border-white/[0.08] text-[#A6B0BE] hover:border-white/[0.2]'
+                        ? 'bg-[var(--bg-surface)] border-[#FF5500] text-[var(--ink-primary)] surface-card'
+                        : 'bg-[var(--bg-surface)]/70 border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     <span className="block text-xs font-semibold leading-snug">
                       {copy.configurator.standardPkg}
                     </span>
-                    <span className="mt-1 block font-mono-tech text-[11px] text-[#A6B0BE] tabular-nums">
+                    <span className="mt-1 block font-mono-tech text-[11px] text-[var(--ink-secondary)] tabular-nums">
                       {formatPrice(activeModel.priceUsd, currency)}
                     </span>
                   </button>
@@ -298,14 +301,14 @@ export function LineupConfigurator() {
                     aria-pressed={noBattery}
                     className={`btn-tactile text-left px-3.5 py-3 rounded-lg border cursor-pointer ${
                       noBattery
-                        ? 'bg-[#1C2028] border-[#FF5500] text-[#F2F4F7]'
-                        : 'bg-[#12151B] border-white/[0.08] text-[#A6B0BE] hover:border-white/[0.2]'
+                        ? 'bg-[var(--bg-surface)] border-[#FF5500] text-[var(--ink-primary)] surface-card'
+                        : 'bg-[var(--bg-surface)]/70 border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     <span className="block text-xs font-semibold leading-snug">
                       {copy.configurator.noBatteryPkg}
                     </span>
-                    <span className="mt-1 block font-mono-tech text-[11px] text-[#FF5500] tabular-nums">
+                    <span className="mt-1 block font-mono-tech text-[11px] font-semibold text-[#FF5500] tabular-nums">
                       -{formatPrice(activeModel.noBatteryDiscountUsd, currency)}
                     </span>
                   </button>
@@ -318,15 +321,15 @@ export function LineupConfigurator() {
               {activeModel.heroSpecs.map((spec) => (
                 <div
                   key={spec.label.en}
-                  className="rounded-lg bg-[#12151B] border border-white/[0.08] p-3.5"
+                  className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] surface-card p-3.5"
                 >
-                  <p className="font-mono-tech text-[11px] text-[#7C8391]">
+                  <p className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
                     {spec.label[lang]}
                   </p>
-                  <p className="mt-1 font-mono-tech text-xl font-semibold tabular-nums text-[#F2F4F7]">
+                  <p className="mt-1 font-mono-tech text-xl font-semibold tabular-nums text-[var(--ink-primary)]">
                     {spec.value}
                   </p>
-                  <p className="mt-1 text-xs text-[#A6B0BE] leading-snug">
+                  <p className="mt-1 text-xs text-[var(--ink-secondary)] leading-snug">
                     {spec.note[lang]}
                   </p>
                 </div>
@@ -336,55 +339,59 @@ export function LineupConfigurator() {
             {/* Primary CTA */}
             <div className="mt-6">
               {activeModel.status === 'available' ? (
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  className="btn-tactile w-full h-13 px-6 rounded-xl bg-[#FF5500] hover:bg-[#FF6A1A] text-white font-semibold text-base inline-flex items-center justify-center gap-2.5 cursor-pointer"
-                >
-                  {justAdded ? (
-                    <>
-                      <Check size={19} weight="bold" aria-hidden="true" />
-                      <span>{copy.configurator.addedFeedback}</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag size={19} weight="bold" aria-hidden="true" />
-                      <span>
-                        {copy.configurator.addToCart} · {formatPrice(effectivePriceUsd, currency)}
-                      </span>
-                    </>
-                  )}
-                </button>
+                <MagneticButton className="w-full" strength={5}>
+                  <button
+                    type="button"
+                    onClick={handleAddToCart}
+                    className="btn-tactile w-full h-13 px-6 rounded-xl bg-[#FF5500] hover:bg-[var(--accent-hover)] text-white font-semibold text-base inline-flex items-center justify-center gap-2.5 cursor-pointer"
+                  >
+                    {justAdded ? (
+                      <>
+                        <Check size={19} weight="bold" aria-hidden="true" />
+                        <span>{copy.configurator.addedFeedback}</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag size={19} weight="bold" aria-hidden="true" />
+                        <span>
+                          {copy.configurator.addToCart} · {formatPrice(effectivePriceUsd, currency)}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </MagneticButton>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setReservedMono(true)}
-                  aria-pressed={reservedMono}
-                  className={`btn-tactile w-full h-13 px-6 rounded-xl font-semibold text-base inline-flex items-center justify-center gap-2.5 cursor-pointer border ${
-                    reservedMono
-                      ? 'bg-[#1C2028] border-[#FF5500] text-[#F2F4F7]'
-                      : 'bg-[#FF5500] hover:bg-[#FF6A1A] border-transparent text-white'
-                  }`}
-                >
-                  {reservedMono ? (
-                    <>
-                      <CheckCircle size={19} weight="fill" className="text-[#FF5500]" aria-hidden="true" />
-                      <span>{copy.configurator.reservedFeedback}</span>
-                    </>
-                  ) : (
-                    <>
-                      <BellSimpleRinging size={19} weight="bold" aria-hidden="true" />
-                      <span>
-                        {copy.configurator.notifyBtn} ({copy.configurator.comingSoon})
-                      </span>
-                    </>
-                  )}
-                </button>
+                <MagneticButton className="w-full" strength={5}>
+                  <button
+                    type="button"
+                    onClick={() => setReservedMono(true)}
+                    aria-pressed={reservedMono}
+                    className={`btn-tactile w-full h-13 px-6 rounded-xl font-semibold text-base inline-flex items-center justify-center gap-2.5 cursor-pointer border ${
+                      reservedMono
+                        ? 'bg-[var(--bg-surface)] border-[#FF5500] text-[var(--ink-primary)]'
+                        : 'bg-[#FF5500] hover:bg-[var(--accent-hover)] border-transparent text-white'
+                    }`}
+                  >
+                    {reservedMono ? (
+                      <>
+                        <CheckCircle size={19} weight="fill" className="text-[#FF5500]" aria-hidden="true" />
+                        <span>{copy.configurator.reservedFeedback}</span>
+                      </>
+                    ) : (
+                      <>
+                        <BellSimpleRinging size={19} weight="bold" aria-hidden="true" />
+                        <span>
+                          {copy.configurator.notifyBtn} ({copy.configurator.comingSoon})
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </MagneticButton>
               )}
             </div>
 
             {/* Shipping & Warranty Micro-Icons */}
-            <div className="mt-4 space-y-2 text-xs text-[#A6B0BE]">
+            <div className="mt-4 space-y-2 text-xs text-[var(--ink-secondary)]">
               <p className="flex items-center gap-2">
                 <Truck size={15} className="text-[#FF5500] shrink-0" aria-hidden="true" />
                 <span>{copy.configurator.freeShipping}</span>
@@ -404,9 +411,9 @@ export function LineupConfigurator() {
             onClick={() => setSpecsExpanded((prev) => !prev)}
             aria-expanded={specsExpanded}
             aria-controls="full-specs-disclosure"
-            className="btn-tactile w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 rounded-xl bg-[#12151B] hover:bg-[#161920] border border-white/[0.08] text-left cursor-pointer"
+            className="btn-tactile w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border-hairline)] surface-card text-left cursor-pointer"
           >
-            <span className="font-display text-sm sm:text-base font-medium text-[#F2F4F7]">
+            <span className="font-display text-sm sm:text-base font-semibold text-[var(--ink-primary)]">
               {specsExpanded
                 ? copy.configurator.compareToggleClose
                 : copy.configurator.compareToggleOpen}
@@ -431,12 +438,12 @@ export function LineupConfigurator() {
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
-                <div className="mt-5 rounded-2xl bg-[#12151B] border border-white/[0.08] p-5 sm:p-8">
+                <div className="mt-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] surface-card p-5 sm:p-8">
                   <div className="overflow-x-auto -mx-2 px-2">
                     <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                       <thead>
-                        <tr className="border-b border-white/[0.12]">
-                          <th className="py-3.5 pr-4 font-mono-tech text-xs text-[#7C8391] w-[22%]">
+                        <tr className="border-b border-[var(--border-strong)]">
+                          <th className="py-3.5 pr-4 font-mono-tech text-xs text-[var(--ink-muted)] w-[22%]">
                             {lang === 'en' ? 'Specification' : '核心参数'}
                           </th>
                           {PRODUCT_MODELS.map((model) => {
@@ -446,12 +453,12 @@ export function LineupConfigurator() {
                                 key={model.id}
                                 className={`py-3.5 px-4 font-display text-sm font-semibold ${
                                   isSelected
-                                    ? 'text-[#FF5500] bg-[#FF5500]/[0.05] rounded-t-lg'
-                                    : 'text-[#F2F4F7]'
+                                    ? 'text-[#FF5500] bg-[#FF5500]/[0.06] rounded-t-lg'
+                                    : 'text-[var(--ink-primary)]'
                                 }`}
                               >
                                 <div>{model.name}</div>
-                                <div className="mt-0.5 font-mono-tech text-xs font-normal text-[#A6B0BE] tabular-nums">
+                                <div className="mt-0.5 font-mono-tech text-xs font-normal text-[var(--ink-secondary)] tabular-nums">
                                   {formatPrice(model.priceUsd, currency)}
                                 </div>
                               </th>
@@ -463,11 +470,11 @@ export function LineupConfigurator() {
                         {SPEC_KEYS.map((specKey) => (
                           <tr
                             key={specKey}
-                            className="border-b border-white/[0.06] last:border-b-0"
+                            className="border-b border-[var(--border-hairline)] last:border-b-0"
                           >
                             <th
                               scope="row"
-                              className="py-3 pr-4 font-medium text-[#A6B0BE] text-xs sm:text-sm"
+                              className="py-3 pr-4 font-medium text-[var(--ink-secondary)] text-xs sm:text-sm"
                             >
                               {copy.configurator.specLabels[specKey]}
                             </th>
@@ -478,8 +485,8 @@ export function LineupConfigurator() {
                                   key={`${model.id}-${specKey}`}
                                   className={`py-3 px-4 font-mono-tech text-xs sm:text-[13px] tabular-nums ${
                                     isSelected
-                                      ? 'text-[#F2F4F7] bg-[#FF5500]/[0.05]'
-                                      : 'text-[#A6B0BE]'
+                                      ? 'text-[var(--ink-primary)] font-medium bg-[#FF5500]/[0.06]'
+                                      : 'text-[var(--ink-secondary)]'
                                   }`}
                                 >
                                   {model.fullSpecs[specKey]}
@@ -493,15 +500,15 @@ export function LineupConfigurator() {
                   </div>
 
                   {/* 8-Item In-The-Box Checklist Grid */}
-                  <div className="mt-8 pt-7 border-t border-white/[0.08]">
-                    <h4 className="font-display text-base font-semibold text-[#F2F4F7]">
+                  <div className="mt-8 pt-7 border-t border-[var(--border-hairline)]">
+                    <h4 className="font-display text-base font-semibold text-[var(--ink-primary)]">
                       {copy.configurator.boxTitle}
                     </h4>
                     <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       {BOX_CONTENTS.map((item, idx) => (
                         <li
                           key={item.en}
-                          className="flex items-start gap-2.5 rounded-lg bg-[#161920] border border-white/[0.06] px-3.5 py-3 text-xs sm:text-sm text-[#A6B0BE]"
+                          className="flex items-start gap-2.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] px-3.5 py-3 text-xs sm:text-sm text-[var(--ink-secondary)]"
                         >
                           <Check
                             size={15}
@@ -510,7 +517,7 @@ export function LineupConfigurator() {
                             aria-hidden="true"
                           />
                           <span>
-                            <span className="font-mono-tech text-[11px] text-[#7C8391] mr-1.5">
+                            <span className="font-mono-tech text-[11px] text-[var(--ink-muted)] mr-1.5">
                               0{idx + 1}
                             </span>
                             {item[lang]}

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme=dark], [data-theme=dark] *));
+
 @import "@fontsource/space-grotesk/400.css";
 @import "@fontsource/space-grotesk/500.css";
 @import "@fontsource/space-grotesk/600.css";
@@ -11,22 +13,53 @@
 @import "@fontsource/jetbrains-mono/500.css";
 @import "@fontsource/jetbrains-mono/600.css";
 
-:root {
+/* Default Theme: Bright Alpine Daylight Light Mode */
+:root,
+[data-theme="light"] {
+  --bg-canvas: #F6F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #ECEFF4;
+  --bg-subtle: #E5E9F0;
+  --border-hairline: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.20);
+  --ink-primary: #111318;
+  --ink-secondary: #475060;
+  --ink-muted: #697282;
+  --accent: #FF5500;
+  --accent-hover: #E64800;
+  --accent-soft: rgba(255, 85, 0, 0.10);
+  --header-glass: rgba(255, 255, 255, 0.90);
+  --grid-line: rgba(15, 23, 42, 0.055);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  --dialog-backdrop: rgba(15, 23, 42, 0.48);
+  --mobile-nav-bg: rgba(246, 247, 249, 0.98);
+  --font-display: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  color-scheme: light;
+}
+
+/* Optional Obsidian Dark Mode */
+.dark,
+[data-theme="dark"] {
   --bg-canvas: #0B0D10;
   --bg-surface: #12151B;
   --bg-elevated: #1C2028;
-  --bg-subtle: #161A21;
+  --bg-subtle: #161A22;
   --border-hairline: rgba(242, 244, 247, 0.09);
   --border-strong: rgba(242, 244, 247, 0.18);
   --ink-primary: #F2F4F7;
   --ink-secondary: #A6B0BE;
-  --ink-muted: #7C8391;
+  --ink-muted: #7C8594;
   --accent: #FF5500;
   --accent-hover: #FF6A1A;
   --accent-soft: rgba(255, 85, 0, 0.14);
-  --font-display: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --header-glass: rgba(11, 13, 16, 0.90);
+  --grid-line: rgba(244, 245, 247, 0.045);
+  --card-shadow: none;
+  --dialog-backdrop: rgba(5, 6, 8, 0.72);
+  --mobile-nav-bg: rgba(11, 13, 16, 0.96);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -35,7 +68,6 @@
     color: var(--ink-primary);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color-scheme: dark;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -48,6 +80,7 @@
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     overflow-x: clip;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   h1, h2, h3, h4 {
@@ -68,6 +101,10 @@
   font-family: var(--font-mono);
 }
 
+.surface-card {
+  box-shadow: var(--card-shadow);
+}
+
 /* Tactile button press and crisp hover elevation */
 .btn-tactile {
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -83,8 +120,8 @@
 /* Subtle engineering micro-grid surface */
 .tech-grid-surface {
   background-image:
-    linear-gradient(to right, rgba(244, 245, 247, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 245, 247, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
@@ -107,7 +144,7 @@ dialog.drawer-dialog:modal {
 }
 
 dialog.drawer-dialog::backdrop {
-  background: rgba(5, 6, 8, 0.72);
+  background: var(--dialog-backdrop);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
@@ -146,7 +183,7 @@ dialog.mobile-nav-dialog {
   max-width: 100vw;
   height: 100dvh;
   max-height: 100dvh;
-  background: rgba(11, 13, 16, 0.96);
+  background: var(--mobile-nav-bg);
   color: var(--ink-primary);
 }
 
@@ -155,7 +192,7 @@ dialog.mobile-nav-dialog:modal {
 }
 
 dialog.mobile-nav-dialog::backdrop {
-  background: rgba(5, 6, 8, 0.85);
+  background: var(--dialog-backdrop);
   overflow: hidden;
   overscroll-behavior: contain;
 }

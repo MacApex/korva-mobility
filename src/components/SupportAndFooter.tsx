@@ -88,18 +88,18 @@ export function SupportAndFooter() {
     <>
       <section
         id="support"
-        className="border-t border-white/[0.08] bg-[#0B0D10] py-24 lg:py-32"
+        className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <div className="max-w-xl">
-                <h2 className="font-display text-3xl font-semibold tracking-tight text-[#F2F4F7] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+                <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
                   {copy.support.heading}
                 </h2>
               </div>
 
-              <div className="mt-8 border-t border-white/[0.09]">
+              <div className="mt-8 border-t border-[var(--border-hairline)]">
                 {FAQS.map((faq) => (
                   <details key={faq.id} className="korva-accordion">
                     <summary>
@@ -111,7 +111,7 @@ export function SupportAndFooter() {
                       />
                       <span>{faq.q[lang]}</span>
                     </summary>
-                    <div className="pb-5 pl-8 text-sm leading-relaxed text-[#A6B0BE]">
+                    <div className="pb-5 pl-8 text-sm leading-relaxed text-[var(--ink-secondary)]">
                       {faq.a[lang]}
                     </div>
                   </details>
@@ -120,11 +120,11 @@ export function SupportAndFooter() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-xl border border-white/[0.09] bg-[#12151B] p-6 sm:p-8">
-                <h3 className="font-display text-2xl font-semibold text-[#F2F4F7]">
+              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none sm:p-8">
+                <h3 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
                   {copy.support.formTitle}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#A6B0BE]">
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                   {copy.support.formSub}
                 </p>
 
@@ -132,24 +132,24 @@ export function SupportAndFooter() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="mt-8 rounded-lg border border-white/[0.1] bg-[#1C2028] p-6"
+                    className="mt-8 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6"
                   >
                     <CheckCircle
                       size={32}
                       weight="fill"
-                      className="text-[#FF5500]"
+                      className="text-[var(--accent)]"
                       aria-hidden="true"
                     />
-                    <h4 className="mt-4 font-display text-xl font-semibold text-[#F2F4F7]">
+                    <h4 className="mt-4 font-display text-xl font-semibold text-[var(--ink-primary)]">
                       {copy.support.successTitle}
                     </h4>
-                    <p className="mt-2 text-sm leading-relaxed text-[#A6B0BE]">
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                       {copy.support.successBody}
                     </p>
                     <button
                       type="button"
                       onClick={handleResetInquiry}
-                      className="btn-tactile mt-6 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/[0.12] bg-[#12151B] px-4 py-2 text-xs font-medium text-[#F2F4F7] hover:border-[#FF5500] hover:text-[#FF5500]"
+                      className="btn-tactile mt-6 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                     >
                       <span>{lang === 'en' ? 'Send another message' : '发送新咨询'}</span>
                     </button>
@@ -159,7 +159,7 @@ export function SupportAndFooter() {
                     <div>
                       <label
                         htmlFor="support-name"
-                        className="block text-sm font-medium text-[#F2F4F7]"
+                        className="block text-sm font-medium text-[var(--ink-primary)]"
                       >
                         {copy.support.nameLabel}
                       </label>
@@ -176,17 +176,17 @@ export function SupportAndFooter() {
                         placeholder={copy.support.namePlaceholder}
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'support-name-err' : undefined}
-                        className={`mt-2 block w-full rounded-lg border bg-[#0B0D10] px-4 py-3 text-sm text-[#F2F4F7] placeholder:text-[#7C8391] focus:outline-none ${
+                        className={`mt-2 block w-full rounded-lg border bg-[var(--bg-canvas)] px-4 py-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none ${
                           errors.name
-                            ? 'border-[#FF5500]'
-                            : 'border-white/[0.12] focus:border-[#FF5500]'
+                            ? 'border-[var(--accent)]'
+                            : 'border-[var(--border-strong)] focus:border-[var(--accent)]'
                         }`}
                       />
                       {errors.name && (
                         <p
                           id="support-name-err"
                           role="alert"
-                          className="mt-1.5 flex items-center gap-1.5 text-xs text-[#FF6A1A]"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[var(--accent)]"
                         >
                           <WarningCircle size={14} weight="fill" aria-hidden="true" />
                           <span>{errors.name}</span>
@@ -197,7 +197,7 @@ export function SupportAndFooter() {
                     <div>
                       <label
                         htmlFor="support-email"
-                        className="block text-sm font-medium text-[#F2F4F7]"
+                        className="block text-sm font-medium text-[var(--ink-primary)]"
                       >
                         {copy.support.emailLabel}
                       </label>
@@ -214,17 +214,17 @@ export function SupportAndFooter() {
                         placeholder={copy.support.emailPlaceholder}
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={errors.email ? 'support-email-err' : undefined}
-                        className={`mt-2 block w-full rounded-lg border bg-[#0B0D10] px-4 py-3 text-sm text-[#F2F4F7] placeholder:text-[#7C8391] focus:outline-none ${
+                        className={`mt-2 block w-full rounded-lg border bg-[var(--bg-canvas)] px-4 py-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none ${
                           errors.email
-                            ? 'border-[#FF5500]'
-                            : 'border-white/[0.12] focus:border-[#FF5500]'
+                            ? 'border-[var(--accent)]'
+                            : 'border-[var(--border-strong)] focus:border-[var(--accent)]'
                         }`}
                       />
                       {errors.email && (
                         <p
                           id="support-email-err"
                           role="alert"
-                          className="mt-1.5 flex items-center gap-1.5 text-xs text-[#FF6A1A]"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[var(--accent)]"
                         >
                           <WarningCircle size={14} weight="fill" aria-hidden="true" />
                           <span>{errors.email}</span>
@@ -235,7 +235,7 @@ export function SupportAndFooter() {
                     <div>
                       <label
                         htmlFor="support-message"
-                        className="block text-sm font-medium text-[#F2F4F7]"
+                        className="block text-sm font-medium text-[var(--ink-primary)]"
                       >
                         {copy.support.messageLabel}
                       </label>
@@ -253,17 +253,17 @@ export function SupportAndFooter() {
                         placeholder={copy.support.messagePlaceholder}
                         aria-invalid={Boolean(errors.message)}
                         aria-describedby={errors.message ? 'support-message-err' : undefined}
-                        className={`mt-2 block w-full resize-y rounded-lg border bg-[#0B0D10] px-4 py-3 text-sm text-[#F2F4F7] placeholder:text-[#7C8391] focus:outline-none ${
+                        className={`mt-2 block w-full resize-y rounded-lg border bg-[var(--bg-canvas)] px-4 py-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none ${
                           errors.message
-                            ? 'border-[#FF5500]'
-                            : 'border-white/[0.12] focus:border-[#FF5500]'
+                            ? 'border-[var(--accent)]'
+                            : 'border-[var(--border-strong)] focus:border-[var(--accent)]'
                         }`}
                       />
                       {errors.message && (
                         <p
                           id="support-message-err"
                           role="alert"
-                          className="mt-1.5 flex items-center gap-1.5 text-xs text-[#FF6A1A]"
+                          className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[var(--accent)]"
                         >
                           <WarningCircle size={14} weight="fill" aria-hidden="true" />
                           <span>{errors.message}</span>
@@ -274,7 +274,7 @@ export function SupportAndFooter() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="btn-tactile inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#FF5500] px-5 py-3.5 text-sm font-semibold text-[#0B0D10] hover:bg-[#FF6A1A] disabled:cursor-not-allowed disabled:opacity-70"
+                      className="btn-tactile inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       <PaperPlaneTilt size={17} weight="bold" aria-hidden="true" />
                       <span>{isSubmitting ? copy.support.sending : copy.support.submit}</span>
@@ -287,26 +287,26 @@ export function SupportAndFooter() {
         </div>
       </section>
 
-      <footer className="border-t border-white/[0.08] bg-[#08090B]">
+      <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] dark:bg-[#08090B]">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid grid-cols-1 gap-10 py-16 sm:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <a
-                href="#main-content"
+                href="#top"
                 className="inline-flex items-center"
                 aria-label="KORVA"
               >
                 <BrandMark variant="lockup" className="h-7 w-auto" />
               </a>
 
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#A6B0BE]">
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
                 {copy.footer.manifesto}
               </p>
 
               <form noValidate onSubmit={handleNewsletterSubmit} className="mt-6 max-w-sm">
                 <label
                   htmlFor="footer-newsletter"
-                  className="block text-sm font-medium text-[#F2F4F7]"
+                  className="block text-sm font-medium text-[var(--ink-primary)]"
                 >
                   {copy.footer.insiderTitle}
                 </label>
@@ -315,9 +315,9 @@ export function SupportAndFooter() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="mt-3 flex items-center gap-2 rounded-lg border border-[#FF5500]/35 bg-[#FF5500]/12 px-3.5 py-2.5 text-xs font-medium text-[#F2F4F7]"
+                    className="mt-3 flex items-center gap-2 rounded-lg border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs font-medium text-[var(--ink-primary)]"
                   >
-                    <CheckCircle size={16} weight="fill" className="shrink-0 text-[#FF5500]" aria-hidden="true" />
+                    <CheckCircle size={16} weight="fill" className="shrink-0 text-[var(--accent)]" aria-hidden="true" />
                     <span>{copy.footer.insiderDone}</span>
                   </div>
                 ) : (
@@ -335,11 +335,11 @@ export function SupportAndFooter() {
                         placeholder={copy.footer.insiderPlaceholder}
                         aria-invalid={Boolean(newsletterError)}
                         aria-describedby={newsletterError ? 'footer-newsletter-err' : undefined}
-                        className="min-w-0 flex-1 rounded-lg border border-white/[0.12] bg-[#12151B] px-3.5 py-2.5 text-sm text-[#F2F4F7] placeholder:text-[#7C8391] focus:border-[#FF5500] focus:outline-none"
+                        className="min-w-0 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
                       />
                       <button
                         type="submit"
-                        className="btn-tactile inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[#FF5500] px-4 py-2.5 text-sm font-semibold text-[#0B0D10] hover:bg-[#FF6A1A]"
+                        className="btn-tactile inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
                       >
                         <span>{copy.footer.insiderBtn}</span>
                         <ArrowRight size={15} weight="bold" aria-hidden="true" />
@@ -349,7 +349,7 @@ export function SupportAndFooter() {
                       <p
                         id="footer-newsletter-err"
                         role="alert"
-                        className="mt-1.5 text-xs text-[#FF6A1A]"
+                        className="mt-1.5 text-xs font-medium text-[var(--accent)]"
                       >
                         {newsletterError}
                       </p>
@@ -360,15 +360,15 @@ export function SupportAndFooter() {
             </div>
 
             <div className="lg:col-span-2">
-              <h3 className="font-display text-sm font-semibold text-[#F2F4F7]">
+              <h3 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
                 {copy.footer.colProducts}
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#A6B0BE]">
+              <ul className="mt-4 space-y-2.5 text-sm text-[var(--ink-secondary)]">
                 {PRODUCT_MODELS.map((model) => (
                   <li key={model.id}>
                     <a
                       href="#models"
-                      className="transition-colors hover:text-[#FF5500]"
+                      className="transition-colors hover:text-[var(--accent)]"
                     >
                       {model.name}
                     </a>
@@ -378,37 +378,42 @@ export function SupportAndFooter() {
             </div>
 
             <div className="lg:col-span-3">
-              <h3 className="font-display text-sm font-semibold text-[#F2F4F7]">
+              <h3 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
                 {copy.footer.colCompany}
               </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-[#A6B0BE]">
+              <ul className="mt-4 space-y-2.5 text-sm text-[var(--ink-secondary)]">
                 <li>
-                  <a href="#engineering" className="transition-colors hover:text-[#FF5500]">
+                  <a href="#promo" className="transition-colors hover:text-[var(--accent)]">
+                    {copy.nav.offers}
+                  </a>
+                </li>
+                <li>
+                  <a href="#engineering" className="transition-colors hover:text-[var(--accent)]">
                     {copy.nav.engineering}
                   </a>
                 </li>
                 <li>
-                  <a href="#cockpit" className="transition-colors hover:text-[#FF5500]">
+                  <a href="#cockpit" className="transition-colors hover:text-[var(--accent)]">
                     {copy.nav.cockpit}
                   </a>
                 </li>
                 <li>
-                  <a href="#scenarios" className="transition-colors hover:text-[#FF5500]">
-                    {lang === 'en' ? 'Field Scenarios' : '全场景实战'}
+                  <a href="#affiliate" className="transition-colors hover:text-[var(--accent)]">
+                    {copy.nav.affiliate}
                   </a>
                 </li>
                 <li>
-                  <a href="#accessories" className="transition-colors hover:text-[#FF5500]">
-                    {copy.nav.accessories}
+                  <a href="#journal" className="transition-colors hover:text-[var(--accent)]">
+                    {copy.nav.journal}
                   </a>
                 </li>
                 <li>
-                  <a href="#reviews" className="transition-colors hover:text-[#FF5500]">
-                    {lang === 'en' ? 'Safety & Manuals' : '安全认证与说明书'}
+                  <a href="#about" className="transition-colors hover:text-[var(--accent)]">
+                    {copy.nav.about}
                   </a>
                 </li>
                 <li>
-                  <a href="#support" className="transition-colors hover:text-[#FF5500]">
+                  <a href="#support" className="transition-colors hover:text-[var(--accent)]">
                     {copy.nav.support}
                   </a>
                 </li>
@@ -416,15 +421,15 @@ export function SupportAndFooter() {
             </div>
 
             <div className="lg:col-span-3">
-              <h3 className="font-display text-sm font-semibold text-[#F2F4F7]">
+              <h3 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
                 {copy.footer.colContact}
               </h3>
-              <ul className="mt-4 space-y-3.5 text-sm text-[#A6B0BE]">
+              <ul className="mt-4 space-y-3.5 text-sm text-[var(--ink-secondary)]">
                 <li className="flex items-start gap-2.5">
                   <MapPin
                     size={18}
                     weight="bold"
-                    className="mt-0.5 shrink-0 text-[#FF5500]"
+                    className="mt-0.5 shrink-0 text-[var(--accent)]"
                     aria-hidden="true"
                   />
                   <span className="leading-relaxed">{copy.footer.address}</span>
@@ -433,12 +438,12 @@ export function SupportAndFooter() {
                   <EnvelopeSimple
                     size={18}
                     weight="bold"
-                    className="shrink-0 text-[#FF5500]"
+                    className="shrink-0 text-[var(--accent)]"
                     aria-hidden="true"
                   />
                   <a
                     href={`mailto:${copy.footer.contactEmail}`}
-                    className="font-mono-tech text-xs text-[#D6DAE2] transition-colors hover:text-[#FF5500]"
+                    className="font-mono-tech text-xs text-[var(--ink-primary)] transition-colors hover:text-[var(--accent)]"
                   >
                     {copy.footer.contactEmail}
                   </a>
@@ -447,8 +452,8 @@ export function SupportAndFooter() {
             </div>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] py-6 sm:flex-row sm:items-center">
-            <p className="text-xs text-[#7C8391]">{copy.footer.copyright}</p>
+          <div className="flex flex-col items-start justify-between gap-4 border-t border-[var(--border-hairline)] py-6 sm:flex-row sm:items-center">
+            <p className="text-xs text-[var(--ink-muted)]">{copy.footer.copyright}</p>
 
             <div
               className="flex flex-wrap items-center gap-2"
@@ -457,7 +462,7 @@ export function SupportAndFooter() {
               {PAYMENT_METHODS.map((method) => (
                 <span
                   key={method}
-                  className="rounded border border-white/[0.08] bg-[#12151B] px-2.5 py-1 font-mono-tech text-[11px] text-[#A6B0BE]"
+                  className="rounded border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--ink-secondary)]"
                 >
                   {method}
                 </span>

@@ -3,6 +3,7 @@ import { Check, Plus } from '@phosphor-icons/react';
 import { ACCESSORIES, formatPrice, type AccessoryItem } from '../data/catalog';
 import { getCopy } from '../data/i18n';
 import { useStore } from '../context/StoreContext';
+import { SpotlightCard } from './MotionPrimitives';
 
 type CategoryFilter = 'all' | AccessoryItem['category'];
 
@@ -36,14 +37,14 @@ export function AccessoriesGrid() {
   return (
     <section
       id="accessories"
-      className="border-t border-white/[0.08] bg-[#0B0D10] py-24 lg:py-32"
+      className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-[#F2F4F7] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
             {copy.accessories.heading}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#A6B0BE] sm:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
             {copy.accessories.sub}
           </p>
         </div>
@@ -63,8 +64,8 @@ export function AccessoriesGrid() {
                 aria-pressed={isActive}
                 className={`btn-tactile cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium ${
                   isActive
-                    ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0D10]'
-                    : 'border-white/[0.1] bg-[#12151B] text-[#A6B0BE] hover:border-white/25 hover:text-[#F2F4F7]'
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 {copy.accessories[key]}
@@ -74,14 +75,16 @@ export function AccessoriesGrid() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredItems.map((item) => {
+          {filteredItems.map((item, idx) => {
             const isJustAdded = justAddedId === item.id;
             return (
-              <article
+              <SpotlightCard
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-[#12151B]"
+                as="article"
+                delay={idx * 0.05}
+                className="group flex flex-col rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none"
               >
-                <div className="aspect-square w-full overflow-hidden bg-[#0D0F13]">
+                <div className="aspect-square w-full overflow-hidden bg-[#12151B]">
                   <img
                     src={item.image}
                     alt={item.name[lang]}
@@ -92,21 +95,21 @@ export function AccessoriesGrid() {
                   />
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between gap-5 border-t border-white/[0.06] p-6">
+                <div className="relative z-20 flex flex-1 flex-col justify-between gap-5 border-t border-[var(--border-hairline)] p-6">
                   <div>
-                    <p className="font-mono-tech text-xs text-[#A6B0BE]">
+                    <p className="font-mono-tech text-xs text-[var(--ink-muted)]">
                       {item.compatibility}
                     </p>
-                    <h3 className="mt-1.5 font-display text-lg font-semibold text-[#F2F4F7]">
+                    <h3 className="mt-1.5 font-display text-lg font-semibold text-[var(--ink-primary)]">
                       {item.name[lang]}
                     </h3>
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#A6B0BE]">
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                       {item.description[lang]}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 border-t border-white/[0.07] pt-4">
-                    <span className="font-display text-xl font-semibold text-[#F2F4F7] tabular-nums">
+                  <div className="flex items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-4">
+                    <span className="font-display text-xl font-semibold text-[var(--ink-primary)] tabular-nums">
                       {formatPrice(item.priceUsd, currency)}
                     </span>
 
@@ -115,8 +118,8 @@ export function AccessoriesGrid() {
                       onClick={() => handleAdd(item)}
                       className={`btn-tactile inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-medium ${
                         isJustAdded
-                          ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0D10]'
-                          : 'border-white/[0.12] bg-[#1C2028] text-[#F2F4F7] hover:border-[#FF5500] hover:bg-[#FF5500] hover:text-[#0B0D10]'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                          : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink-primary)] hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white'
                       }`}
                     >
                       {isJustAdded ? (
@@ -133,7 +136,7 @@ export function AccessoriesGrid() {
                     </button>
                   </div>
                 </div>
-              </article>
+              </SpotlightCard>
             );
           })}
         </div>

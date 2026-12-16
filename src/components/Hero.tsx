@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Pause, Play } from '@phosphor-icons/react';
 import { useStore } from '../context/StoreContext';
 import { getCopy } from '../data/i18n';
+import { MagneticButton, SplitHeading } from './MotionPrimitives';
 
 export function Hero() {
   const { lang } = useStore();
@@ -58,9 +59,9 @@ export function Hero() {
   return (
     <section
       aria-label="KORVA R4 Hero"
-      className="relative min-h-[calc(100dvh-68px)] w-full overflow-hidden flex items-end bg-[#0B0D10] pt-16 sm:pt-24 pb-8 sm:pb-16 lg:pb-20"
+      className="relative min-h-[calc(100dvh-104px)] w-full overflow-hidden flex items-end bg-[#111318] pt-14 sm:pt-20 pb-8 sm:pb-14 lg:pb-16"
     >
-      {/* Background media layer: high-priority poster with ambient fallback + optional mp4 reel */}
+      {/* Background media layer: high-priority poster with ambient fallback + live mp4 reel */}
       <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
         <img
           src="./media/hero-poster.jpg"
@@ -99,9 +100,9 @@ export function Hero() {
           />
         )}
 
-        {/* Directional dark obsidian scrim for bottom-left legibility */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-[#0B0D10]/45 to-[#0B0D10]/25" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D10]/85 via-[#0B0D10]/35 to-transparent" />
+        {/* Lighter, cleaner atmospheric scrim so daylight video remains vivid while keeping white copy crisp */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D10]/76 via-[#0B0D10]/24 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D10]/64 via-[#0B0D10]/18 to-transparent" />
       </div>
 
       {/* Foreground asymmetric bottom-left content + bottom-right playback toggle */}
@@ -112,32 +113,45 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <p className="font-mono-tech text-xs font-medium tracking-[0.22em] uppercase text-[#FF5500]">
+          <p className="font-mono-tech text-xs font-semibold tracking-[0.22em] uppercase text-[#FF6A1A] drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]">
             {copy.hero.eyebrow}
           </p>
 
-          <h1 className="mt-3.5 text-5xl md:text-7xl font-bold tracking-tight leading-[1.04] text-[#F2F4F7]">
-            {copy.hero.titleLine1}
+          <h1 className="mt-3.5 text-5xl md:text-7xl font-bold tracking-tight leading-[1.04] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.35)]">
+            <SplitHeading
+              as="span"
+              immediate
+              text={copy.hero.titleLine1}
+              className="inline"
+            />
             <br />
-            {copy.hero.titleLine2}
+            <SplitHeading
+              as="span"
+              immediate
+              delay={0.14}
+              text={copy.hero.titleLine2}
+              className="inline"
+            />
           </h1>
 
-          <p className="mt-5 max-w-[46ch] text-base sm:text-lg leading-relaxed text-[#A6B0BE]">
+          <p className="mt-5 max-w-[46ch] text-base sm:text-lg leading-relaxed text-[#E8ECF2] drop-shadow-[0_1px_10px_rgba(0,0,0,0.4)]">
             {copy.hero.subtitle}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
-            <a
-              href="#models"
-              className="btn-tactile inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#FF5500] hover:bg-[#FF6A1A] text-sm sm:text-base font-semibold text-white whitespace-nowrap"
-            >
-              <span>{copy.hero.primaryCta}</span>
-              <ArrowRight size={18} weight="bold" aria-hidden="true" />
-            </a>
+          <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <MagneticButton>
+              <a
+                href="#models"
+                className="btn-tactile inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#FF5500] hover:bg-[#FF6A1A] text-sm sm:text-base font-semibold text-white whitespace-nowrap shadow-lg shadow-black/20"
+              >
+                <span>{copy.hero.primaryCta}</span>
+                <ArrowRight size={18} weight="bold" aria-hidden="true" />
+              </a>
+            </MagneticButton>
 
             <a
               href="#capabilities"
-              className="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#12151B]/75 backdrop-blur-md border border-white/[0.16] hover:border-white/[0.34] hover:bg-[#1C2028]/85 text-sm sm:text-base font-medium text-[#F2F4F7] whitespace-nowrap"
+              className="btn-tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white/15 backdrop-blur-md border border-white/35 hover:bg-white/25 hover:border-white/60 text-sm sm:text-base font-semibold text-white whitespace-nowrap"
             >
               <span>{copy.hero.secondaryCta}</span>
             </a>
@@ -150,7 +164,7 @@ export function Hero() {
             onClick={togglePlayback}
             aria-pressed={!isPlaying}
             aria-label={isPlaying ? copy.hero.pauseVideo : copy.hero.playVideo}
-            className="btn-tactile inline-flex items-center gap-2 h-10 px-3.5 rounded-lg bg-[#12151B]/80 backdrop-blur-md border border-white/[0.14] hover:border-white/[0.3] text-xs font-mono-tech text-[#F2F4F7] cursor-pointer whitespace-nowrap"
+            className="btn-tactile inline-flex items-center gap-2 h-10 px-3.5 rounded-lg bg-[#0B0D10]/65 backdrop-blur-md border border-white/25 hover:border-white/50 text-xs font-mono-tech text-white cursor-pointer whitespace-nowrap"
           >
             {isPlaying ? (
               <Pause size={14} weight="fill" className="text-[#FF5500]" aria-hidden="true" />

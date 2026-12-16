@@ -1,11 +1,27 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="page-type" content="product" />
     <meta name="site-kind" content="tech" />
-    <meta name="theme-color" content="#0B0D10" />
+    <meta name="theme-color" content="#F6F7F9" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('korva-theme');
+          var theme = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -24,7 +40,7 @@
     <meta property="og:image" content="./media/hero-poster.jpg" />
     <link rel="preload" as="image" href="./media/hero-poster.jpg" fetchpriority="high" />
   </head>
-  <body class="bg-[#0B0D10] text-[#F2F4F7] antialiased selection:bg-[#FF5500] selection:text-white">
+  <body class="bg-[var(--bg-canvas)] text-[var(--ink-primary)] antialiased selection:bg-[#FF5500] selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

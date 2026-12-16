@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import type { Currency, Lang } from '../data/catalog';
+
+export type Theme = 'light' | 'dark';
 
 export interface CartItem {
   key: string;
@@ -14,6 +16,9 @@ interface StoreContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
   toggleLang: () => void;
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  toggleTheme: () => void;
   currency: Currency;
   setCurrency: (c: Currency) => void;
   items: CartItem[];
@@ -30,11 +35,40 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
+function readInitialTheme(): Theme {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    return window.localStorage.getItem('korva-theme') === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>('en');
+  const [theme, setTheme] = useState<Theme>(readInitialTheme);
   const [currency, setCurrency] = useState<Currency>('USD');
   const [items, setItems] = useState<CartItem[]>([]);
   const cartDialogRef = useRef<HTMLDialogElement | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.classList.toggle('dark', theme === 'dark');
+    try {
+      window.localStorage.setItem('korva-theme', theme);
+    } catch {
+      // Ignore storage errors in restricted environments.
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0B0D10' : '#F6F7F9');
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
 
   const toggleLang = useCallback(() => {
     setLang((prev) => {
@@ -98,6 +132,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         lang,
         setLang,
         toggleLang,
+        theme,
+        setTheme,
+        toggleTheme,
         currency,
         setCurrency,
         items,
