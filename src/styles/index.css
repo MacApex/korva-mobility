@@ -280,6 +280,14 @@ details.korva-accordion:not([open])::details-content {
   .review-marquee-track[data-playing="true"]:hover {
     animation-play-state: paused;
   }
+  .promo-marquee-track {
+    animation: marquee-scroll 42s linear infinite;
+    will-change: transform;
+  }
+  .promo-marquee-track:hover,
+  .promo-marquee-track:focus-within {
+    animation-play-state: paused;
+  }
 }
 
 /* Ambient Ken Burns motion fallback for hero/scenario video posters when mp4 is absent */

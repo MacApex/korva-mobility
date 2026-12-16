@@ -96,18 +96,19 @@ export interface ScenarioCard {
 export interface CurrencyOption {
   code: Currency;
   countryCode: string;
+  flag: string;
   country: BiText;
   symbol: string;
   rate: number;
 }
 
 export const CURRENCY_OPTIONS: CurrencyOption[] = [
-  { code: 'USD', countryCode: 'US', country: { en: 'United States', zh: '美国' }, symbol: '$', rate: 1 },
-  { code: 'EUR', countryCode: 'EU', country: { en: 'Europe', zh: '欧洲' }, symbol: '€', rate: 0.92 },
-  { code: 'GBP', countryCode: 'UK', country: { en: 'United Kingdom', zh: '英国' }, symbol: '£', rate: 0.79 },
-  { code: 'JPY', countryCode: 'JP', country: { en: 'Japan', zh: '日本' }, symbol: '¥', rate: 154 },
-  { code: 'AUD', countryCode: 'AU', country: { en: 'Australia', zh: '澳大利亚' }, symbol: 'A$', rate: 1.53 },
-  { code: 'CNY', countryCode: 'CN', country: { en: 'China', zh: '中国' }, symbol: '¥', rate: 7.25 },
+  { code: 'USD', countryCode: 'US', flag: '🇺🇸', country: { en: 'United States', zh: '美国' }, symbol: '$', rate: 1 },
+  { code: 'EUR', countryCode: 'EU', flag: '🇪🇺', country: { en: 'Europe', zh: '欧洲' }, symbol: '€', rate: 0.92 },
+  { code: 'GBP', countryCode: 'UK', flag: '🇬🇧', country: { en: 'United Kingdom', zh: '英国' }, symbol: '£', rate: 0.79 },
+  { code: 'JPY', countryCode: 'JP', flag: '🇯🇵', country: { en: 'Japan', zh: '日本' }, symbol: '¥', rate: 154 },
+  { code: 'AUD', countryCode: 'AU', flag: '🇦🇺', country: { en: 'Australia', zh: '澳大利亚' }, symbol: 'A$', rate: 1.53 },
+  { code: 'CNY', countryCode: 'CN', flag: '🇨🇳', country: { en: 'China', zh: '中国' }, symbol: '¥', rate: 7.25 },
 ];
 
 export const CURRENCY_CONFIG: Record<Currency, { symbol: string; rate: number }> = {

@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import { CURRENCY_OPTIONS, type Currency } from '../data/catalog';
 import { useStore } from '../context/StoreContext';
+import { RegionFlag } from './RegionFlag';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -145,8 +146,11 @@ export function AccountModal() {
               <p className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
                 {lang === 'en' ? 'Active Region' : '结算货币区'}
               </p>
-              <p className="mt-1 font-mono-tech text-sm font-bold text-[var(--ink-primary)]">
-                {activeCurrencyMeta.countryCode} · {activeCurrencyMeta.code} ({activeCurrencyMeta.symbol})
+              <p className="mt-1 inline-flex items-center gap-2 font-mono-tech text-sm font-bold text-[var(--ink-primary)]">
+                <RegionFlag code={activeCurrencyMeta.code} className="w-[18px] h-[12px]" />
+                <span>
+                  {activeCurrencyMeta.countryCode} · {activeCurrencyMeta.code} ({activeCurrencyMeta.symbol})
+                </span>
               </p>
             </div>
             <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5">
@@ -176,7 +180,7 @@ export function AccountModal() {
             >
               {CURRENCY_OPTIONS.map((opt) => (
                 <option key={opt.code} value={opt.code}>
-                  {opt.country[lang]} ({opt.code} {opt.symbol})
+                  {opt.flag} {opt.country[lang]} ({opt.code} {opt.symbol})
                 </option>
               ))}
             </select>

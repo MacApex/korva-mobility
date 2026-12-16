@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   CaretDown,
-  CaretLeft,
-  CaretRight,
   Check,
   Globe,
   List,
@@ -25,6 +23,7 @@ import { CURRENCY_OPTIONS, type Currency } from '../data/catalog';
 import { getCopy } from '../data/i18n';
 import { BrandMark } from './BrandMark';
 import { ScrollProgressRail } from './MotionPrimitives';
+import { RegionFlag } from './RegionFlag';
 
 export function Navbar() {
   const {
@@ -46,14 +45,11 @@ export function Navbar() {
   const prefersReducedMotion = useReducedMotion();
   const slides = copy.promoBar.slides;
 
-  const [promoIndex, setPromoIndex] = useState(0);
   const [currencyMenuOpen, setCurrencyMenuOpen] = useState(false);
   const currencyMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileDialogRef = useRef<HTMLDialogElement | null>(null);
   const backdropPressRef = useRef(false);
 
-  const activeSlide = slides[promoIndex % slides.length];
-  const activeSlideRoute = parseHashRoute(activeSlide.href);
   const activeCurrency =
     CURRENCY_OPTIONS.find((item) => item.code === currency) ?? CURRENCY_OPTIONS[0];
 
@@ -96,14 +92,6 @@ export function Navbar() {
       document.removeEventListener('keydown', handleEsc);
     };
   }, [currencyMenuOpen]);
-
-  const prevSlide = () => {
-    setPromoIndex((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const nextSlide = () => {
-    setPromoIndex((prev) => (prev + 1) % slides.length);
-  };
 
   const openMobileNav = () => {
     const dialog = mobileDialogRef.current;
@@ -151,39 +139,52 @@ export function Navbar() {
 
   return (
     <>
-      {/* Top 36px Utility & Promo Strip (Promo + Country/Currency + EN/中文) */}
+      {/* Top 36px Utility & Slow Horizontal Marquee Promo Strip */}
       <div className="relative z-50 w-full h-9 bg-[#111318] dark:bg-[#161A22] text-[#F2F4F7] border-b border-white/[0.08]">
         <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 xl:px-8 flex items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={prevSlide}
-              aria-label={copy.promoBar.prev}
-              className="inline-flex items-center justify-center w-6 h-6 rounded text-[#A6B0BE] hover:text-white transition-colors cursor-pointer shrink-0"
-            >
-              <CaretLeft size={13} weight="bold" aria-hidden="true" />
-            </button>
+          <div className="relative flex min-w-0 flex-1 items-center overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-[#111318] dark:from-[#161A22] to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#111318] dark:from-[#161A22] to-transparent"
+            />
 
-            <a
-              href={routeToHash(activeSlideRoute)}
-              onClick={(e) => handleRouteClick(e, activeSlideRoute)}
-              className="min-w-0 flex-1 flex items-center justify-center md:justify-start gap-2 text-xs font-medium text-[#F2F4F7] hover:text-[#FF5500] transition-colors"
-            >
-              <Tag size={13} weight="fill" className="text-[#FF5500] shrink-0 hidden sm:inline" aria-hidden="true" />
-              <span className="truncate">{activeSlide.text}</span>
-              <span className="hidden lg:inline-flex shrink-0 font-mono-tech text-[11px] font-semibold text-[#FF6A1A] underline underline-offset-2">
-                {activeSlide.cta}
-              </span>
-            </a>
-
-            <button
-              type="button"
-              onClick={nextSlide}
-              aria-label={copy.promoBar.next}
-              className="inline-flex items-center justify-center w-6 h-6 rounded text-[#A6B0BE] hover:text-white transition-colors cursor-pointer shrink-0"
-            >
-              <CaretRight size={13} weight="bold" aria-hidden="true" />
-            </button>
+            <div className="promo-marquee-track flex w-max items-center">
+              {[0, 1].map((dupIdx) => (
+                <div
+                  key={dupIdx}
+                  aria-hidden={dupIdx === 1}
+                  className="flex shrink-0 items-center gap-10 pr-10"
+                >
+                  {slides.map((slide) => {
+                    const targetRoute = parseHashRoute(slide.href);
+                    return (
+                      <a
+                        key={`${dupIdx}-${slide.text}`}
+                        href={routeToHash(targetRoute)}
+                        tabIndex={dupIdx === 1 ? -1 : undefined}
+                        onClick={(e) => handleRouteClick(e, targetRoute)}
+                        className="inline-flex shrink-0 items-center gap-2 text-xs font-medium text-[#F2F4F7] hover:text-[#FF5500] transition-colors whitespace-nowrap"
+                      >
+                        <Tag
+                          size={12}
+                          weight="fill"
+                          className="text-[#FF5500] shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{slide.text}</span>
+                        <span className="font-mono-tech text-[11px] font-semibold text-[#FF6A1A] underline underline-offset-2">
+                          {slide.cta}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Country/Currency + Language Controls in Top Utility Bar (Desktop) */}
@@ -197,6 +198,7 @@ export function Navbar() {
                 aria-label={lang === 'en' ? 'Select country and currency' : '选择国家与货币'}
                 className="inline-flex items-center gap-1.5 rounded px-2 py-1 font-mono-tech text-[11px] font-semibold text-[#F2F4F7] hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
               >
+                <RegionFlag code={activeCurrency.code} className="w-[17px] h-[12px]" />
                 <span className="text-[#FF6A1A]">{activeCurrency.countryCode}</span>
                 <span>
                   {activeCurrency.code} {activeCurrency.symbol}
@@ -231,9 +233,7 @@ export function Navbar() {
                         }`}
                       >
                         <span className="flex items-center gap-2">
-                          <span className="font-mono-tech text-[11px] text-[var(--ink-muted)] w-5">
-                            {opt.countryCode}
-                          </span>
+                          <RegionFlag code={opt.code} className="w-[18px] h-[12px]" />
                           <span>{opt.country[lang]}</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-mono-tech text-[11px]">
@@ -479,13 +479,16 @@ export function Navbar() {
                       key={opt.code}
                       type="button"
                       onClick={() => setCurrency(opt.code)}
-                      className={`cursor-pointer rounded-lg border px-2 py-2 font-mono-tech text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center justify-center gap-1.5 cursor-pointer rounded-lg border px-2 py-2 font-mono-tech text-xs font-semibold transition-colors ${
                         isSelected
                           ? 'border-[#FF5500] bg-[#FF5500]/12 text-[#FF5500]'
                           : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]'
                       }`}
                     >
-                      {opt.countryCode} · {opt.symbol}
+                      <RegionFlag code={opt.code} className="w-[16px] h-[11px]" />
+                      <span>
+                        {opt.countryCode} {opt.symbol}
+                      </span>
                     </button>
                   );
                 })}
