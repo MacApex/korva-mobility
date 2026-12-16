@@ -37,7 +37,7 @@ import { useStore } from '../context/StoreContext';
 import { getCopy } from '../data/i18n';
 import { MagneticButton, SplitHeading } from './MotionPrimitives';
 
-const MAGNIFIER_ZOOM = 2.8;
+const MAGNIFIER_ZOOM = 4.5;
 const LENS_FRACTION = 1 / MAGNIFIER_ZOOM;
 
 const SPEC_KEYS: (keyof ProductModel['fullSpecs'])[] = [
@@ -449,7 +449,7 @@ export function LineupConfigurator() {
               {/* External Floating Magnifier Popover Window (outside the product image box) */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none hidden sm:block absolute z-40 left-1/2 -translate-x-1/2 top-[calc(100%+14px)] w-[360px] lg:left-[calc(100%+24px)] lg:translate-x-0 lg:top-0 lg:w-[420px] xl:w-[490px] rounded-2xl overflow-hidden border border-[#FF5500]/55 bg-[#0D1015] shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-all duration-150 ${
+                className={`pointer-events-none hidden sm:block absolute z-40 left-1/2 -translate-x-1/2 top-[calc(100%+12px)] w-[260px] lg:left-[calc(100%+20px)] lg:translate-x-0 lg:top-0 lg:w-[290px] xl:w-[330px] rounded-2xl overflow-hidden border border-[#FF5500]/60 bg-[#0D1015] shadow-[0_20px_50px_rgba(0,0,0,0.45)] transition-all duration-150 ${
                   isZooming && !prefersReducedMotion
                     ? 'opacity-100 scale-100'
                     : 'opacity-0 scale-[0.97]'

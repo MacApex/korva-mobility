@@ -78,8 +78,8 @@ export const UI_COPY = {
       compareToggleClose: 'Hide Full Technical Specifications',
       boxTitle: 'Standard In-The-Box Kit (8 Items)',
       frontAngleLabel: '3/4 Front',
-      hoverZoomHint: 'Hover image to open 2.8x detail loupe',
-      zoomActiveLabel: '2.8x Optical Detail',
+      hoverZoomHint: 'Hover image to open 4.5x detail loupe',
+      zoomActiveLabel: '4.5x Optical Detail',
       prevAngle: 'Previous view',
       nextAngle: 'Next view',
       specLabels: {
@@ -385,8 +385,8 @@ export const UI_COPY = {
       compareToggleClose: '收起完整技术参数',
       boxTitle: '标准装箱清单（8 件套）',
       frontAngleLabel: '前侧 45°',
-      hoverZoomHint: '鼠标悬浮图片可呼出 2.8× 独立放大镜窗口',
-      zoomActiveLabel: '2.8× 局部细节放大',
+      hoverZoomHint: '鼠标悬浮图片可呼出 4.5× 独立放大镜窗口',
+      zoomActiveLabel: '4.5× 局部细节放大',
       prevAngle: '上一视角',
       nextAngle: '下一视角',
       specLabels: {
