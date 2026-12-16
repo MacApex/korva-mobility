@@ -24,6 +24,9 @@ import { useStore } from '../context/StoreContext';
 import { getCopy } from '../data/i18n';
 import { MagneticButton, SplitHeading } from './MotionPrimitives';
 
+const MAGNIFIER_ZOOM = 2.8;
+const LENS_FRACTION = 1 / MAGNIFIER_ZOOM;
+
 const SPEC_KEYS: (keyof ProductModel['fullSpecs'])[] = [
   'range',
   'maxLoad',
@@ -55,7 +58,8 @@ export function LineupConfigurator() {
   const [reservedMono, setReservedMono] = useState(false);
   const addedTimerRef = useRef<number | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const zoomLayerRef = useRef<HTMLDivElement | null>(null);
+  const lensRef = useRef<HTMLDivElement | null>(null);
+  const zoomImgRef = useRef<HTMLDivElement | null>(null);
 
   const activeModel =
     PRODUCT_MODELS.find((m) => m.id === activeModelId) ?? PRODUCT_MODELS[0];
@@ -132,20 +136,30 @@ export function LineupConfigurator() {
   const handleStagePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' || prefersReducedMotion) return;
     const stage = stageRef.current;
-    const zoomLayer = zoomLayerRef.current;
-    if (!stage || !zoomLayer) return;
+    if (!stage) return;
     const rect = stage.getBoundingClientRect();
-    const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-    const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-    zoomLayer.style.transformOrigin = `${xPct.toFixed(2)}% ${yPct.toFixed(2)}%`;
+    const lensW = rect.width * LENS_FRACTION;
+    const lensH = rect.height * LENS_FRACTION;
+    const relX = e.clientX - rect.left;
+    const relY = e.clientY - rect.top;
+    const lensX = Math.max(0, Math.min(rect.width - lensW, relX - lensW / 2));
+    const lensY = Math.max(0, Math.min(rect.height - lensH, relY - lensH / 2));
+    const lensXPct = lensX / rect.width;
+    const lensYPct = lensY / rect.height;
+
+    if (lensRef.current) {
+      lensRef.current.style.transform = `translate3d(${lensX.toFixed(1)}px, ${lensY.toFixed(1)}px, 0)`;
+    }
+    if (zoomImgRef.current) {
+      const tx = -(lensXPct * MAGNIFIER_ZOOM * 100);
+      const ty = -(lensYPct * MAGNIFIER_ZOOM * 100);
+      zoomImgRef.current.style.transform = `translate3d(${tx.toFixed(3)}%, ${ty.toFixed(3)}%, 0) scale(${MAGNIFIER_ZOOM})`;
+    }
     if (!isZooming) setIsZooming(true);
   };
 
   const handleStagePointerLeave = () => {
     setIsZooming(false);
-    if (zoomLayerRef.current) {
-      zoomLayerRef.current.style.transformOrigin = '50% 50%';
-    }
   };
 
   const handleAddToCart = () => {
@@ -249,24 +263,18 @@ export function LineupConfigurator() {
           role="tabpanel"
           className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
         >
-          {/* Left Multi-Angle Studio Stage + 2.4x Hover Detail Magnifier */}
-          <div className="lg:col-span-7">
-            <div
-              ref={stageRef}
-              onPointerMove={handleStagePointerMove}
-              onPointerLeave={handleStagePointerLeave}
-              className={`group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#101318] border surface-card transition-colors ${
-                isZooming
-                  ? 'border-[#FF5500]/70 cursor-crosshair'
-                  : 'border-[var(--border-hairline)] cursor-zoom-in'
-              }`}
-            >
+          {/* Left Multi-Angle Studio Stage + External Floating 2.8x Magnifier Popover */}
+          <div className="lg:col-span-7 relative">
+            <div className="relative">
               <div
-                ref={zoomLayerRef}
-                className="h-full w-full will-change-transform transition-transform duration-200 ease-out"
-                style={{
-                  transform: isZooming && !prefersReducedMotion ? 'scale(2.4)' : 'scale(1)',
-                }}
+                ref={stageRef}
+                onPointerMove={handleStagePointerMove}
+                onPointerLeave={handleStagePointerLeave}
+                className={`group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#101318] border surface-card transition-colors ${
+                  isZooming
+                    ? 'border-[#FF5500]/75 cursor-crosshair'
+                    : 'border-[var(--border-hairline)] cursor-zoom-in'
+                }`}
               >
                 <AnimatePresence mode="wait">
                   <motion.img
@@ -281,48 +289,91 @@ export function LineupConfigurator() {
                     className="h-full w-full select-none object-cover object-center"
                   />
                 </AnimatePresence>
+
+                {/* Translucent Optical Reticle Lens Box inside source image */}
+                <div
+                  ref={lensRef}
+                  aria-hidden="true"
+                  style={{
+                    width: `${(LENS_FRACTION * 100).toFixed(4)}%`,
+                    height: `${(LENS_FRACTION * 100).toFixed(4)}%`,
+                  }}
+                  className={`pointer-events-none absolute top-0 left-0 z-10 rounded-lg border-[1.5px] border-[#FF5500] bg-white/[0.08] shadow-[0_0_0_9999px_rgba(8,10,14,0.28)] will-change-transform transition-opacity duration-150 ${
+                    isZooming && !prefersReducedMotion ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  {/* Precision corner ticks & center crosshair */}
+                  <span className="absolute -top-px -left-px h-2.5 w-2.5 border-t-2 border-l-2 border-[#FF5500] rounded-tl-sm" />
+                  <span className="absolute -top-px -right-px h-2.5 w-2.5 border-t-2 border-r-2 border-[#FF5500] rounded-tr-sm" />
+                  <span className="absolute -bottom-px -left-px h-2.5 w-2.5 border-b-2 border-l-2 border-[#FF5500] rounded-bl-sm" />
+                  <span className="absolute -bottom-px -right-px h-2.5 w-2.5 border-b-2 border-r-2 border-[#FF5500] rounded-br-sm" />
+                  <span className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FF5500]/90" />
+                </div>
+
+                {/* Subtle Left/Right Angle Controls (pause zoom when hovered) */}
+                {galleryViews.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={copy.configurator.prevAngle}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleStepAngle(-1);
+                      }}
+                      onPointerEnter={() => setIsZooming(false)}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/55 text-white opacity-90 backdrop-blur-sm transition-all hover:border-[#FF5500] hover:bg-[#FF5500] hover:opacity-100"
+                    >
+                      <CaretLeft size={16} weight="bold" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={copy.configurator.nextAngle}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleStepAngle(1);
+                      }}
+                      onPointerEnter={() => setIsZooming(false)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/55 text-white opacity-90 backdrop-blur-sm transition-all hover:border-[#FF5500] hover:bg-[#FF5500] hover:opacity-100"
+                    >
+                      <CaretRight size={16} weight="bold" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
               </div>
 
-              {/* Active Zoom Indicator (hidden at rest, visible only while hovering) */}
-              {isZooming && !prefersReducedMotion && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-3.5 right-3.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 font-mono-tech text-[11px] font-semibold text-white backdrop-blur-sm border border-white/15"
-                >
-                  <MagnifyingGlassPlus size={13} weight="bold" className="text-[#FF5500]" />
-                  <span>{copy.configurator.zoomActiveLabel}</span>
+              {/* External Floating Magnifier Popover Window (outside the product image box) */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none hidden sm:block absolute z-40 left-1/2 -translate-x-1/2 top-[calc(100%+14px)] w-[360px] lg:left-[calc(100%+20px)] lg:translate-x-0 lg:top-0 lg:w-[360px] xl:left-[calc(100%+28px)] xl:w-[460px] rounded-2xl overflow-hidden border border-[#FF5500]/55 bg-[#0D1015] shadow-[0_24px_60px_rgba(0,0,0,0.42)] transition-all duration-150 ${
+                  isZooming && !prefersReducedMotion
+                    ? 'opacity-100 scale-100'
+                    : 'opacity-0 scale-[0.97]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#12161D] px-3.5 py-2 text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 font-mono-tech font-semibold text-white">
+                    <MagnifyingGlassPlus size={13} weight="bold" className="text-[#FF5500]" />
+                    <span>{copy.configurator.zoomActiveLabel}</span>
+                  </span>
+                  <span className="truncate font-mono-tech text-white/65">
+                    {activeModel.name} · {activeView.label[lang]}
+                  </span>
                 </div>
-              )}
-
-              {/* Subtle Left/Right Angle Controls (pause zoom when hovered) */}
-              {galleryViews.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    aria-label={copy.configurator.prevAngle}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleStepAngle(-1);
-                    }}
-                    onPointerEnter={() => setIsZooming(false)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/55 text-white opacity-90 backdrop-blur-sm transition-all hover:border-[#FF5500] hover:bg-[#FF5500] hover:opacity-100"
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#101318]">
+                  <div
+                    ref={zoomImgRef}
+                    style={{ transformOrigin: '0 0' }}
+                    className="h-full w-full will-change-transform"
                   >
-                    <CaretLeft size={16} weight="bold" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={copy.configurator.nextAngle}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleStepAngle(1);
-                    }}
-                    onPointerEnter={() => setIsZooming(false)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/55 text-white opacity-90 backdrop-blur-sm transition-all hover:border-[#FF5500] hover:bg-[#FF5500] hover:opacity-100"
-                  >
-                    <CaretRight size={16} weight="bold" aria-hidden="true" />
-                  </button>
-                </>
-              )}
+                    <img
+                      src={activeView.image}
+                      alt=""
+                      draggable={false}
+                      className="h-full w-full select-none object-cover object-center"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Angle Caption & Hover Zoom Cue Bar */}
